@@ -1,5 +1,5 @@
 {
-  "name": "erywim",
+  "name": "Erywim",
   "class": "勇者 · 全栈 Agent 开发工程师",
   "bio": "喜欢动漫；喜欢摄影；喜欢交朋友；喜欢技术探讨互相学习；喜欢写点代码，把天马行空想象的内容做出来是一件非常有意思的事情；还喜欢你来看我的博客～",
   "location": "中国/上海",
@@ -95,12 +95,17 @@
         "Prompt / Context / Harness Engineering",
         "Memory管理",
         "Transformer",
-        "KV-Cache / Prompt-Cache",
-        "MoE"
+        "MoE",
+        "KV-Cache / Prompt-Cache"
       ]
     }
   ],
   "timeline": [
+    {
+      "date": "2026.09 - NOW",
+      "title": "某 AI 基模公司 · 全栈（Agent方向）",
+      "desc": "第三章：勇者转职为大魔导师"
+    },
     {
       "date": "2025.09 - 2026.08",
       "title": "某 AI 科技公司 · AI 全栈（Agent 方向）",
@@ -120,23 +125,23 @@
   "buffs": [
     {
       "icon": "coffee",
-      "name": "咖啡因",
       "kind": "good",
+      "name": "咖啡因",
       "width": 72,
       "val": "+30%"
     },
     {
       "icon": "moon",
-      "name": "夜猫",
       "kind": "bad",
-      "width": 48,
+      "name": "夜猫",
+      "width": 77,
       "val": "+15%"
     },
     {
       "icon": "wrench",
-      "name": "交付中",
       "kind": "doing",
-      "width": 60,
+      "name": "学习ing",
+      "width": 100,
       "val": "60%"
     }
   ],
