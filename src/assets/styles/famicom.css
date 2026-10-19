@@ -64,6 +64,9 @@
   --kelp2: #0c4a3d;
   --ps2: 'Press Start 2P', monospace;
   --pix: 'Fusion Pixel 12px Proportional SC', 'Fusion Pixel 12px Monospaced SC', monospace;
+  /* 现代博客正文无衬线（文章正文 / 勇者档案技能区等“正式”文字） */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    sans-serif;
 }
 html[data-theme='night'] {
   --sky-top: #16485e;
@@ -2086,7 +2089,7 @@ details:not([open]) > .list-rule .ba-arrow::before {
 .read-body p,
 .read-body li,
 .read-body blockquote {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -2662,6 +2665,9 @@ details:not([open]) > .list-rule .ba-arrow::before {
   border: 2px solid var(--line);
   padding: 12px 14px;
   box-shadow: 3px 3px 0 var(--black);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   transition:
     transform 0.16s steps(3),
     box-shadow 0.16s steps(3);
@@ -2671,10 +2677,12 @@ details:not([open]) > .list-rule .ba-arrow::before {
   box-shadow: 6px 6px 0 var(--black);
 }
 .skill-card h3 {
-  font-family: var(--ps2);
-  font-size: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--orange);
-  margin-bottom: 6px;
+  letter-spacing: 0.01em;
+  margin-bottom: 8px;
 }
 .skill-card .chips {
   display: flex;
@@ -2684,7 +2692,8 @@ details:not([open]) > .list-rule .ba-arrow::before {
 .skill-card .chips span {
   border: 1px solid var(--line);
   padding: 1px 8px;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--cyan);
   transition:
     background-color 0.15s linear,
