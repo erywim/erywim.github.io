@@ -7,6 +7,17 @@
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
+import {
+  buffsEditorBlock,
+  buildHeroPreview,
+  contactsEditorBlock,
+  skillsEditorBlock,
+  timelineEditorBlock,
+  updateHeroPreview
+} from './admin-hero-editors'
+import type { JsonEditor } from './admin-hero-editors'
+import { el } from './admin-dom'
+
 // 与构建期 remark-gfm 对齐：表格/删除线/任务列表开，硬换行关
 marked.setOptions({ gfm: true, breaks: false })
 
@@ -64,22 +75,6 @@ function fieldOptions(f: FieldUI): { value: string; label: string }[] {
 }
 
 const $ = (id: string): HTMLElement => document.getElementById(id) as HTMLElement
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string | boolean | ((e: Event) => void)> = {},
-  ...children: (Node | string | null | undefined)[]
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag)
-  for (const [k, v] of Object.entries(attrs)) {
-    if (typeof v === 'function') node.addEventListener(k.replace(/^on/, ''), v as (e: Event) => void)
-    else if (typeof v === 'boolean') {
-      if (v) node.setAttribute(k, '')
-    } else node.setAttribute(k, v)
-  }
-  for (const c of children) if (c != null) node.append(typeof c === 'string' ? document.createTextNode(c) : c)
-  return node
-}
 
 /* —— API 封装：跨站 Cookie + 401 一律回登录并清 DOM —— */
 async function api(path: string, init: RequestInit = {}): Promise<any> {
@@ -807,7 +802,30 @@ function renderEditor(d: DomainUI, item: Item | null, conflict: boolean, conflic
     if (S.editing?.conflict) return
     void saveItem(d, item)
   })
-  editor.append(form)
+
+  if (d.key === 'hero') {
+    mountHeroEditor(editor, form)
+  } else {
+    editor.append(form)
+  }
+}
+
+/** 勇者档案：左侧表单 + 右侧实时预览（输入/结构化编辑器变更时防抖刷新预览）。 */
+function mountHeroEditor(editor: HTMLElement, form: HTMLFormElement): void {
+  const preview = buildHeroPreview()
+  const layout = el('div', { class: 'adm-hero-layout' })
+  layout.append(form, preview)
+  editor.append(layout)
+
+  let timer = 0
+  const refresh = (): void => {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(() => updateHeroPreview(form, preview), 80)
+  }
+  form.addEventListener('input', refresh)
+  form.addEventListener('change', refresh)
+  form.addEventListener('adm-field-change', refresh)
+  updateHeroPreview(form, preview)
 }
 
 /** bodyMd 字段：编辑 ⇄ 预览切换。预览容器复用 .scroll.read-body（与线上文章页同一套排版，所见即所得）；
@@ -843,6 +861,13 @@ function fieldWrap(key: string, label: string, control: HTMLElement, hint?: stri
   wrap.append(control)
   if (hint) wrap.append(el('div', { class: 'adm-field-hint' }, hint))
   wrap.append(el('div', { class: 'adm-field-err', hidden: true }))
+  return wrap
+}
+
+/** 结构化 JSON 编辑器字段外壳（错误行容器与普通字段保持一致）。 */
+function jsonEditorField(f: FieldUI, label: string, box: HTMLElement): HTMLElement {
+  const wrap = el('div', { class: 'adm-field', 'data-field': f.key })
+  wrap.append(el('label', { class: 'k' }, label), box, el('div', { class: 'adm-field-err', hidden: true }))
   return wrap
 }
 
@@ -1057,6 +1082,14 @@ function fieldBlock(f: FieldUI, value: unknown, item: Item | null): HTMLElement 
       wrap.append(el('label', { class: 'k' }, label), box, el('div', { class: 'adm-field-err', hidden: true }))
       return wrap
     }
+    case 'skills-editor':
+      return jsonEditorField(f, label, skillsEditorBlock(value))
+    case 'timeline-editor':
+      return jsonEditorField(f, label, timelineEditorBlock(value))
+    case 'buffs-editor':
+      return jsonEditorField(f, label, buffsEditorBlock(value))
+    case 'contacts-editor':
+      return jsonEditorField(f, label, contactsEditorBlock(value))
     default:
       return fieldWrap(f.key, label, el('input', { type: 'text', name: f.key, value: '' }))
   }
@@ -1118,6 +1151,19 @@ async function saveItem(d: DomainUI, existing: Item | null): Promise<void> {
             return
           }
         }
+        break
+      }
+      case 'skills-editor':
+      case 'timeline-editor':
+      case 'buffs-editor':
+      case 'contacts-editor': {
+        const box = wrap.querySelector<JsonEditor>('[data-json-editor]')
+        const invalid = box?.validateEditor?.()
+        if (invalid) {
+          showFieldErrors(form, { [f.key]: invalid })
+          return
+        }
+        body[f.key] = box?.getEditorValue?.() ?? []
         break
       }
       case 'tags': {

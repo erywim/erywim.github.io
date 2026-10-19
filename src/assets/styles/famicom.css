@@ -5680,3 +5680,652 @@ footer a:hover {
     animation: none;
   }
 }
+
+/* ============================================================
+   后台 · 勇者档案结构化编辑器（技能拖拽 / 历程 / 状态效果 / 联系方式）
+   + 右侧实时预览。后台沿用正文字体，不套像素字体。
+   ============================================================ */
+
+/* —— 双栏骨架：左表单 / 右实时预览（窄屏回落单栏） —— */
+.adm-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 20px;
+  align-items: start;
+}
+.adm-hero-layout .adm-form {
+  min-width: 0;
+}
+.adm-hero-preview {
+  position: sticky;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100vh - 28px);
+  border: 2px solid var(--line);
+  background: var(--panel);
+  box-shadow: 3px 3px 0 var(--black);
+}
+.adm-hero-preview-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--fg);
+  color: var(--panel);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+.adm-hero-preview-bar .sub {
+  font-size: 11px;
+  color: var(--panel3);
+}
+.adm-hero-preview-body {
+  padding: 12px;
+  overflow-y: auto;
+}
+
+/* —— 预览内容：复用展示页类名，按窄栏缩小一档 —— */
+.adm-pv-hero {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+.adm-pv-name {
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 600;
+}
+.adm-pv-class {
+  margin: 2px 0 8px;
+  color: var(--cyan);
+  font-size: 12px;
+}
+.adm-pv-bio {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.adm-hero-preview .stat-row {
+  margin-bottom: 6px;
+}
+.adm-hero-preview .stat-row .k,
+.adm-hero-preview .stat-row .v {
+  width: 28px;
+  font-family: inherit;
+  font-size: 10px;
+}
+.adm-hero-preview .stat-bar {
+  max-width: none;
+  height: 10px;
+}
+.adm-hero-preview .stat-bar i {
+  width: var(--w, 0%);
+}
+.adm-hero-preview .hero-tags {
+  gap: 8px;
+  margin-top: 10px;
+}
+.adm-hero-preview .tag-chip {
+  box-shadow: 2px 2px 0 var(--black);
+}
+.adm-hero-preview .tag-chip b {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.adm-pv-sec {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--panel3);
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.adm-pv-sec span {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.adm-hero-preview .skill-grid {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 8px 0 0;
+}
+.adm-hero-preview .skill-card {
+  padding: 7px 9px;
+  box-shadow: 2px 2px 0 var(--black);
+}
+.adm-hero-preview .skill-card:hover {
+  transform: none;
+  box-shadow: 2px 2px 0 var(--black);
+}
+.adm-hero-preview .skill-card h3 {
+  margin-bottom: 4px;
+  font-family: inherit;
+  font-size: 11px;
+}
+.adm-hero-preview .skill-card .chips span {
+  padding: 0 5px;
+  font-size: 11px;
+}
+.adm-hero-preview .timeline {
+  padding-top: 8px;
+}
+.adm-hero-preview .tl-item {
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+}
+.adm-hero-preview .tl-card {
+  padding: 7px 9px;
+  box-shadow: 2px 2px 0 var(--black);
+}
+.adm-hero-preview .tl-card:hover {
+  transform: none;
+  box-shadow: 2px 2px 0 var(--black);
+}
+.adm-hero-preview .tl-body .tl-date {
+  font-family: inherit;
+  font-size: 10px;
+}
+.adm-hero-preview .tl-body h3 {
+  font-size: 12px;
+}
+.adm-hero-preview .tl-body p {
+  font-size: 11px;
+}
+.adm-hero-preview .fx-row {
+  margin-bottom: 6px;
+}
+.adm-hero-preview .fx-name {
+  font-size: 11px;
+}
+.adm-hero-preview .fx-val {
+  font-family: inherit;
+  font-size: 10px;
+}
+.adm-hero-preview .contact-item {
+  gap: 8px;
+  padding: 7px 4px;
+}
+.adm-hero-preview .contact-item .ci-label {
+  font-family: inherit;
+  font-size: 10px;
+}
+.adm-hero-preview .contact-item .ci-value {
+  font-size: 11px;
+}
+.adm-pv-empty {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--dim);
+  font-size: 11px;
+}
+
+/* —— 结构化编辑器通用 —— */
+.adm-json-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.adm-json-editor input[type='text'],
+.adm-json-editor input[type='number'],
+.adm-json-editor select,
+.adm-json-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 3px;
+}
+.adm-json-editor textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.adm-json-editor input:focus,
+.adm-json-editor select:focus,
+.adm-json-editor textarea:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+.adm-json-editor ::placeholder {
+  color: var(--dim);
+  opacity: 0.72;
+}
+.adm-je-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.adm-je-hint {
+  min-width: 0;
+}
+.adm-je-count {
+  flex: none;
+  color: var(--gold);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.adm-je-foot {
+  display: flex;
+}
+.adm-je-add {
+  border: 2px dashed var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 12px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.adm-je-add:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.adm-je-add-ghost {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  color: var(--dim);
+  font-size: 12px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.adm-je-add-ghost:hover {
+  color: var(--cyan);
+}
+.adm-je-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.adm-je-btn:hover:not(:disabled) {
+  background: var(--fg);
+  color: var(--panel);
+}
+.adm-je-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.adm-je-del {
+  color: var(--red);
+}
+.adm-je-del:hover:not(:disabled) {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--panel);
+}
+.adm-je-row-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.adm-je-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--dim);
+  font-size: 11px;
+}
+.adm-je-sub {
+  flex: none;
+  color: var(--dim);
+  font-size: 11px;
+}
+.adm-je-pix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* —— 技能：拖拽标签板 —— */
+.adm-skillz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+.adm-skill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+  transition:
+    border-color 0.12s linear,
+    box-shadow 0.12s linear;
+}
+.adm-skill-card.is-drop {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.adm-skill-card-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.adm-json-editor input.adm-skill-title {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 5px 8px;
+  font-weight: 600;
+}
+.adm-json-editor input.adm-skill-title.is-invalid {
+  border-color: var(--red);
+}
+.adm-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px;
+  border: 1px dashed var(--panel3);
+  border-radius: 3px;
+}
+.adm-skill-card.is-drop .adm-skill-tags {
+  border-color: var(--gold);
+}
+.adm-skill-tags:empty::before {
+  content: '拖入标签，或点下方「＋ 标签」';
+  padding: 2px 4px;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.adm-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 3px 2px 8px;
+  border: 1px solid var(--cyan);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--cyan);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: grab;
+}
+.adm-skill-tag:hover {
+  background: var(--cyan);
+  color: var(--panel);
+}
+.adm-skill-tag:active {
+  cursor: grabbing;
+}
+.adm-skill-tag.is-dragging {
+  opacity: 0.35;
+}
+.adm-skill-tag.is-editing {
+  padding: 0;
+  border-color: var(--gold);
+  background: var(--panel);
+}
+.adm-skill-tag-tx {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-skill-tag-x {
+  padding: 0 2px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.65;
+}
+.adm-skill-tag-x:hover {
+  opacity: 1;
+}
+.adm-json-editor .adm-skill-tags input.adm-skill-tag-input {
+  width: 118px;
+  padding: 2px 6px;
+  border: 1px dashed var(--cyan);
+  border-radius: 3px;
+  font-size: 12px;
+}
+.adm-skill-tag.is-editing .adm-skill-tag-input {
+  border-style: solid;
+}
+.adm-skillz-trash-slot {
+  position: relative;
+  min-height: 34px;
+}
+.adm-skillz-trash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border: 2px dashed var(--line);
+  border-radius: 3px;
+  color: var(--dim);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
+}
+/* 拖动中浮到视口底部：不滚到列表末尾也能丢进回收站 */
+.adm-skillz.is-dragging .adm-skillz-trash {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 60;
+  width: min(360px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  border-color: var(--red);
+  background: var(--panel);
+  box-shadow: 3px 3px 0 var(--black);
+  opacity: 1;
+  pointer-events: auto;
+}
+.adm-skillz-trash.is-over {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--panel);
+}
+
+/* —— 冒险历程 —— */
+.adm-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adm-tl-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+}
+.adm-tl-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adm-tl-num {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.adm-tl-fields {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 6px;
+}
+.adm-tl-desc {
+  grid-column: 1 / -1;
+}
+
+/* —— 状态效果 —— */
+.adm-buffs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adm-buff-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+}
+.adm-buff-top {
+  display: grid;
+  grid-template-columns: 22px 104px 92px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.adm-buff-kind[data-kind='good'] {
+  color: var(--green);
+}
+.adm-buff-kind[data-kind='bad'] {
+  color: var(--orange);
+}
+.adm-buff-kind[data-kind='doing'] {
+  color: var(--cyan);
+}
+.adm-buff-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-buff-range {
+  flex: 1;
+  max-width: 260px;
+  accent-color: var(--gold);
+}
+.adm-buff-power {
+  width: 42px;
+  color: var(--fg);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.adm-json-editor input.adm-buff-val {
+  flex: none;
+  width: 110px;
+}
+
+/* —— 联系方式 —— */
+.adm-contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adm-contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel2);
+}
+.adm-contact-top {
+  display: grid;
+  grid-template-columns: 22px 112px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.adm-contact-bottom {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+.adm-contact-bottom .adm-je-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+/* —— 窄屏回落 —— */
+@media (max-width: 1280px) {
+  .adm-hero-layout {
+    grid-template-columns: 1fr;
+  }
+  .adm-hero-preview {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 720px) {
+  .adm-skillz-grid {
+    grid-template-columns: 1fr;
+  }
+  .adm-tl-fields {
+    grid-template-columns: 1fr;
+  }
+  .adm-buff-top {
+    grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .adm-buff-top input[data-k='name'] {
+    grid-column: 1 / -1;
+  }
+  .adm-buff-top .adm-je-row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .adm-buff-bottom {
+    flex-wrap: wrap;
+  }
+  .adm-json-editor input.adm-buff-val {
+    flex: 1 1 110px;
+    width: auto;
+  }
+  .adm-contact-top {
+    grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .adm-contact-top input[data-k='label'] {
+    grid-column: 1 / -1;
+  }
+  .adm-contact-top .adm-je-row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .adm-contact-bottom {
+    grid-template-columns: 1fr;
+  }
+  .adm-contact-bottom .adm-je-label {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+}
