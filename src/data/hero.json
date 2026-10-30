@@ -69,7 +69,7 @@
       ]
     },
     {
-      "title": "全栈与工程化",
+      "title": "全栈开发与部署运维",
       "chips": [
         "Java",
         "Python",
@@ -86,7 +86,12 @@
         "Hertz",
         "Vue",
         "React",
-        "NextJS"
+        "NextJS",
+        "Gin",
+        "gRPC",
+        "Gorm",
+        "Docker",
+        "K8s"
       ]
     },
     {
