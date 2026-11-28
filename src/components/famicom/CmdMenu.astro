@@ -1,7 +1,7 @@
 ---
 interface Props {
   /** 当前高亮的命令项；首页/搜索页传空则不高亮 */
-  active?: 'about' | 'blog' | 'logs' | 'links' | 'search' | 'treasure' | 'ideas' | 'guestbook' | 'chatter'
+  active?: 'about' | 'blog' | 'links' | 'search' | 'treasure' | 'ideas' | 'guestbook' | 'chatter'
 }
 
 const { active } = Astro.props
@@ -11,7 +11,6 @@ const items = [
   { key: 'about', ic: '♛', label: '勇者档案', href: '/about' },
   { key: 'chatter', ic: '♨', label: '篝火手记', href: '/chatter' },
   { key: 'blog', ic: '◆', label: '冒险记录', href: '/blog' },
-  { key: 'logs', ic: '✎', label: '旅行日志', href: '/logs' },
   { key: 'ideas', ic: '✦', label: '灵感火花', href: '/ideas' },
   { key: 'treasure', ic: '▣', label: '道具宝箱', href: '/treasure' },
   { key: 'links', ic: '♞', label: '伙伴酒馆', href: '/links' },

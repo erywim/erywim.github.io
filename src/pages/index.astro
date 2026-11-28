@@ -25,7 +25,7 @@ const hero = heroJson as Hero
 const party = homeJson as PartyMember[]
 
 const posts = await getPublishedBlog()
-const { essays, notes, logs } = await getMetrics()
+const { essays, notes } = await getMetrics()
 const { gold, exp, level } = getRpgStats(posts, await getDoneQuests())
 const title = getTitleForLevel(level)
 
@@ -224,15 +224,6 @@ const bagItems = [...allTreasure].sort(() => Math.random() - 0.5).slice(0, 2)
             </div>
           )
         }
-      </div>
-      <div class='achieve-row'>
-        <div class='ar-title'>
-          旅行日志 <span class='en'>JOURNEY</span>
-          <a class='px-link' href='/logs'>旅行日志 →</a>
-        </div>
-        <div class='ar-stats'>
-          <div class='ar-stat'><b data-count={logs}>0</b> 日志</div>
-        </div>
       </div>
     </div>
   </Panel>

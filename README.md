@@ -31,7 +31,6 @@
 | [`/blog`](https://erywim.github.io/blog) | 冒险记录 | 文章列表，按时间倒序，S/A/B/C 难度徽章 |
 | `/blog/[id]` | 任务详情 | 文章正文卷轴 + 上 / 下一任务 |
 | [`/about`](https://erywim.github.io/about) | 勇者档案 | 角色面板 · 技能 · 冒险历程 |
-| [`/logs`](https://erywim.github.io/logs) | 旅行日志 | 周报 |
 | [`/links`](https://erywim.github.io/links) | 伙伴酒馆 | 友链 |
 | [`/ideas`](https://erywim.github.io/ideas) | 灵感火花 | idea / todo 的 RPG 火花看板（主线 / 支线 · 难度星级 · EXP / 金币） |
 | [`/guestbook`](https://erywim.github.io/guestbook) | 留言板 | giscus · GitHub Discussions 后端 |
@@ -75,7 +74,7 @@ bun run dev   # START：本地开荒 http://localhost:4321
 
 ```sh
 bun run post "标题"     # 发布新任务（自动生成草稿 + 随机 gold/exp）
-bun run log  "标题"     # 写旅行日志（周报）
+bun run log  "标题"     # 写旅行日志（周报，仅后台展示）
 bun run todo "标题"     # 在灵感火花板上钉一张新卡片
 bun run build           # 通关存档（构建到 dist/）
 bun run preview         # 读取存档（本地预览）
@@ -100,7 +99,7 @@ draft: true   # 草稿，不发布；去掉即出兵
 ---
 ```
 
-- **旅行日志（周报）** —— `src/content/logs/`：`title / description / publishDate / week`
+- **旅行日志（周报）** —— `src/content/logs/`：`title / description / publishDate / week`；前台路由已隐藏，内容只在后台 `/eeeeerywim` 管理
 - **灵感火花（任务）** —— `src/content/quest/*.md`：`type 主线/支线`、`status`、`diff 难度 1~3`、`objectives 目标清单`、`exp / gold`；完成只改 frontmatter，构建后自动结算
 - **角色数据** —— 勇者档案 `src/data/hero.ts`、伙伴酒馆 `src/data/friends.ts`、品牌文案 `src/data/site.ts`，改一处全局生效
 
