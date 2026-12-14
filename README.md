@@ -14,7 +14,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Made with Astro](https://img.shields.io/badge/made%20with-Astro-ff5d01.svg)](https://astro.build)
 
-[开始冒险](https://erywim.github.io) · [冒险记录](https://erywim.github.io/blog) · [勇者档案](https://erywim.github.io/about) · [灵感火花](https://erywim.github.io/ideas) · [留言板](https://erywim.github.io/guestbook)
+[开始冒险](https://erywim.github.io) · [冒险记录](https://erywim.github.io/blog) · [勇者档案](https://erywim.github.io/about) · [篝火营地](https://erywim.github.io/chatter) · [伙伴酒馆](https://erywim.github.io/links)
 
 </div>
 
@@ -31,9 +31,8 @@
 | [`/blog`](https://erywim.github.io/blog) | 冒险记录 | 文章列表，按时间倒序，S/A/B/C 难度徽章 |
 | `/blog/[id]` | 任务详情 | 文章正文卷轴 + 上 / 下一任务 |
 | [`/about`](https://erywim.github.io/about) | 勇者档案 | 角色面板 · 技能 · 冒险历程 |
-| [`/links`](https://erywim.github.io/links) | 伙伴酒馆 | 友链 |
-| [`/ideas`](https://erywim.github.io/ideas) | 灵感火花 | idea / todo 的 RPG 火花看板（主线 / 支线 · 难度星级 · EXP / 金币） |
-| [`/guestbook`](https://erywim.github.io/guestbook) | 留言板 | giscus · GitHub Discussions 后端 |
+| [`/chatter`](https://erywim.github.io/chatter) | 篝火营地 | 双栏合并：左·篝火手记时间线 + 右·灵感火花看板（原 `/ideas` 自动跳转） |
+| [`/links`](https://erywim.github.io/links) | 伙伴酒馆 | 伙伴名单 · 交换名片 · 冒险者留言板（giscus，原 `/guestbook` 自动跳转） |
 | [`/search`](https://erywim.github.io/search) | 大图书馆 | pagefind 站内搜索 |
 | `/404` | 迷路页 | 「勇者迷失在了迷宫深处……」 |
 

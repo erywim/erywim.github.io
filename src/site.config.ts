@@ -50,7 +50,7 @@ export const theme: ThemeUserConfig = {
     menu: [
       { title: '冒险记录', link: '/blog' },
       { title: '勇者档案', link: '/about' },
-      { title: '篝火手记', link: '/chatter' },
+      { title: '篝火营地', link: '/chatter' },
       { title: '伙伴酒馆', link: '/links' },
       { title: '搜索', link: '/search' }
     ]

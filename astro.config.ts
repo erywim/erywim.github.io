@@ -100,8 +100,8 @@ export default defineConfig({
 
   // [Integrations]
   integrations: [
-    // 后台页不进 sitemap；astro-pure 检测到已注册的 sitemap 会跳过自己的默认实例
-    sitemap({ filter: (page) => !page.includes('/eeeeerywim') }),
+    // 后台页与旧路径跳转桩不进 sitemap；astro-pure 检测到已注册的 sitemap 会跳过自己的默认实例
+    sitemap({ filter: (page) => !page.includes('/eeeeerywim') && !/\/(ideas|guestbook)\/?$/.test(page) }),
     // astro-pure will automatically add sitemap, mdx & unocss
     // sitemap(),
     // mdx(),

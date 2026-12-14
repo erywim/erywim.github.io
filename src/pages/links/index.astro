@@ -5,56 +5,287 @@ import Dialogue from '@/components/famicom/Dialogue.astro'
 import FamicomLayout from '@/components/famicom/FamicomLayout.astro'
 import Panel from '@/components/famicom/Panel.astro'
 import friendsJson from '@/data/friends.json'
+import { site } from '@/data/site'
 import type { Friend } from '@/data/types'
 
 const friends = friendsJson as Friend[]
+const { giscus } = site
+const ready = Boolean(giscus.repoId && giscus.categoryId)
+const siteUrl = Astro.site?.href.replace(/\/$/, '') || 'https://erywim.github.io'
 ---
 
-<FamicomLayout title='伙伴酒馆'>
+<FamicomLayout title='伙伴酒馆' description='同行伙伴的传送门与酒馆门前的冒险者留言板。'>
   <Breadcrumb items={[{ label: '■ 标题画面', href: '/' }, { label: '伙伴酒馆' }]} />
 
   <CmdMenu active='links' />
 
-  <Panel title='伙伴名单' en={`ALLIES · ${friends.length}`} class='reveal'>
+  <!-- 酒馆迎宾横幅 -->
+  <section class='tavern-banner reveal' aria-label='伙伴酒馆概览'>
+    <div class='tavern-hero'>
+      <div class='tavern-sign' aria-hidden='true'>
+        <svg viewBox='0 0 16 16' shape-rendering='crispEdges'>
+          <rect x='4' y='2' width='6' height='2' fill='#fff8ec' />
+          <rect x='3' y='3' width='8' height='2' fill='#fff8ec' />
+          <rect x='4' y='5' width='7' height='7' fill='var(--gold)' />
+          <rect x='5' y='6' width='2' height='5' fill='var(--gold-hi)' />
+          <rect x='11' y='6' width='2' height='1' fill='var(--orange)' />
+          <rect x='12' y='7' width='1' height='3' fill='var(--orange)' />
+          <rect x='11' y='10' width='2' height='1' fill='var(--orange)' />
+          <rect x='3' y='5' width='1' height='7' fill='var(--line)' />
+          <rect x='10' y='5' width='1' height='7' fill='var(--line)' />
+          <rect x='3' y='12' width='8' height='1' fill='var(--line)' />
+          <rect x='2' y='13' width='10' height='1' fill='var(--orange)' />
+        </svg>
+      </div>
+      <div class='tavern-copy'>
+        <div class='kicker'><span class='dot'></span>TAVERN · 同行伙伴 × 门前留言板</div>
+        <h1>伙伴酒馆 <span class='en'>ALLIES × GUESTBOOK</span></h1>
+        <p>酒馆里挂着同行伙伴的传送门，门前羊皮纸留着旅人寄语——换友链也可以直接在这里落笔。</p>
+      </div>
+    </div>
+    <div class='tavern-metrics'>
+      <button class='tm-cell' data-tavern-jump='allies' type='button'>
+        <b class='gold'>{friends.length}</b>
+        <span>伙伴 ALLIES</span>
+      </button>
+      <button class='tm-cell' data-tavern-jump='guestbook' type='button'>
+        <b class='cyan'>✉</b>
+        <span>留言板 NOTES</span>
+      </button>
+      <button class='tm-cell' data-tavern-jump='exchange' type='button'>
+        <b class='red'>⇄</b>
+        <span>交换名片</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 上区：伙伴名单 + 可折叠交换名片 -->
+  <Panel title='伙伴名单' en={`ALLIES · ${friends.length}`} id='allies' class='reveal'>
+    <div slot='actions' class='px-actions'>
+      <button
+        class='px-mini warm'
+        id='toggleEx'
+        type='button'
+        aria-expanded='false'
+        aria-controls='exchangeBox'
+      >
+        交换友链 ▾
+      </button>
+    </div>
+
     <div class='intro'>
       「这是我的<b>伙伴们</b>，排名不分先后。」—— 酒馆老板娘说，他们在这片大陆上各有各的冒险。
     </div>
+
+    <div class='exchange-box' id='exchangeBox' hidden>
+      <div class='ex-head'>★ 交换酒馆情报 · 本站名片</div>
+      <div class='ex-grid'>
+        <div class='ex-kv'>
+          <span>SITE NAME</span>
+          <code>{site.gameTitle}</code>
+        </div>
+        <div class='ex-kv'>
+          <span>URL</span>
+          <code>{siteUrl}</code>
+        </div>
+        <div class='ex-kv'>
+          <span>DESC</span>
+          <code>{site.tagline}的 RPG 博客</code>
+        </div>
+      </div>
+      <div class='ex-foot'>
+        <button class='ex-btn' id='copySiteCard' type='button'>复制本站名片</button>
+        <a class='ex-btn primary' href='#guestbook'>去下方留言板申请 ↓</a>
+        <span class='ex-tip'>挂好本站后直接在下方留言板贴出你的站名、链接与简介即可</span>
+      </div>
+    </div>
+
     {
       friends.length > 0 ? (
         <div class='guild-grid'>
-          {
-            friends.map((friend) => (
-              <div class='party-card'>
-                <div class='party-av'>{friend.avatar}</div>
-                <div>
-                  <h3>
-                    {
-                      friend.link !== '#' ? (
-                        <a href={friend.link} target='_blank' rel='noopener'>{friend.name}</a>
-                      ) : (
-                        friend.name
-                      )
-                    }
-                  </h3>
-                  <div class='cls'>{friend.role}</div>
-                  <p>{friend.intro}</p>
-                  {
-                    friend.link !== '#' ? (
-                      <a class='go' href={friend.link} target='_blank' rel='noopener'>访问领地 →</a>
-                    ) : (
-                      <span class='go'>访问领地 →</span>
-                    )
-                  }
-                </div>
+          {friends.map((friend) => (
+            <div class='party-card'>
+              <div class='party-av'>{friend.avatar}</div>
+              <div>
+                <h3>
+                  {friend.link !== '#' ? (
+                    <a href={friend.link} target='_blank' rel='noopener'>
+                      {friend.name}
+                    </a>
+                  ) : (
+                    friend.name
+                  )}
+                </h3>
+                <div class='cls'>{friend.role}</div>
+                <p>{friend.intro}</p>
+                {friend.link !== '#' ? (
+                  <a class='go' href={friend.link} target='_blank' rel='noopener'>
+                    访问领地 →
+                  </a>
+                ) : (
+                  <span class='go'>访问领地 →</span>
+                )}
               </div>
-            ))
-          }
+            </div>
+          ))}
         </div>
       ) : (
-        <p style='padding:16px;color:var(--dim)'>伙伴名单整理中，敬请期待。</p>
+        <div class='ally-empty'>
+          <span class='em-badge'>RECRUITING · 伙伴名册虚位以待</span>
+          <p>酒馆刚挂出名册，欢迎在下方留言板留下你的站点名称、链接与一句话简介来交换友链。</p>
+          <div class='ally-empty-acts'>
+            <button class='ex-btn' id='openExFromEmpty' type='button'>查看本站名片</button>
+            <a class='ex-btn primary' href='#guestbook'>去留言板申请入驻 ↓</a>
+          </div>
+        </div>
       )
     }
   </Panel>
 
-  <Dialogue speaker='酒馆老板娘' avatar sprite='miku' class='reveal' typewriter='要交换酒馆情报吗？在你的网站上挂上我的信息，再发封邮件或到 GitHub 提交 Issue，我就把新伙伴的名册给你。' />
+  <!-- 下区：冒险者留言板（沿用原 /guestbook 的 GitHub Discussions 线程，历史留言零丢失） -->
+  <Panel title='冒险者留言板' en='GUESTBOOK' id='guestbook' class='reveal'>
+    <div class='intro'>
+      「欢迎来到<b>冒险者留言板</b>——悬挂在酒馆门前的羊皮纸，路过打个招呼，或直接贴上你的站点名片申请入驻伙伴名册。」
+    </div>
+    {
+      ready ? (
+        <div class='gb-stage' id='gbStage'>
+          <script
+            is:inline
+            src='https://giscus.app/client.js'
+            data-repo={giscus.repo}
+            data-repo-id={giscus.repoId}
+            data-category={giscus.category}
+            data-category-id={giscus.categoryId}
+            data-mapping='specific'
+            data-term='/guestbook'
+            data-strict='0'
+            data-reactions-enabled='0'
+            data-emit-metadata='0'
+            data-input-position='bottom'
+            data-theme='https://erywim.github.io/giscus-theme.json'
+            data-lang='zh-CN'
+            crossorigin='anonymous'
+            async
+          />
+          <div class='gb-loader' id='gbLoader' aria-hidden='true'>
+            <svg class='gb-sword' id='gbSword' viewBox='0 0 41 12' shape-rendering='crispEdges'>
+              <rect x='0' y='3' width='2' height='6' fill='var(--gold)' />
+              <rect x='2' y='4' width='3' height='4' fill='var(--orange)' />
+              <rect x='5' y='1' width='2' height='10' fill='var(--gold-hi)' />
+              <rect class='seg' x='7' y='4' width='4' height='4' />
+              <rect class='seg' x='11' y='4' width='4' height='4' />
+              <rect class='seg' x='15' y='4' width='4' height='4' />
+              <rect class='seg' x='19' y='4' width='4' height='4' />
+              <rect class='seg' x='23' y='4' width='4' height='4' />
+              <rect class='seg' x='27' y='4' width='4' height='4' />
+              <rect class='seg' x='31' y='4' width='4' height='4' />
+              <rect class='seg' x='35' y='4' width='4' height='4' />
+              <rect class='seg' x='39' y='5' width='2' height='2' />
+            </svg>
+            <span class='gb-loader-txt'>传送门开启中…</span>
+          </div>
+        </div>
+      ) : (
+        <div class='empty'>
+          <b>GUESTBOOK · OFFLINE</b>
+          留言板尚未开放。站长正在架设传送门（giscus），请稍后再来～
+        </div>
+      )
+    }
+  </Panel>
+
+  <Dialogue
+    speaker='酒馆老板娘'
+    avatar
+    sprite='miku'
+    class='reveal'
+    typewriter='远道而来的勇者，想交换酒馆情报或留下一段寄语，直接写在门前的羊皮纸上就行——我看完就把新伙伴的传送门挂上去。'
+  />
 </FamicomLayout>
+
+<script is:inline define:vars={{ siteTitle: site.gameTitle, siteUrl, siteTagline: site.tagline }}>
+  // —— 交换友链名片折叠 & 一键复制 ——
+  const toggleEx = document.getElementById('toggleEx')
+  const exchangeBox = document.getElementById('exchangeBox')
+  const openExFromEmpty = document.getElementById('openExFromEmpty')
+  const copyBtn = document.getElementById('copySiteCard')
+
+  function setExchangeOpen(open) {
+    if (!exchangeBox || !toggleEx) return
+    exchangeBox.hidden = !open
+    toggleEx.setAttribute('aria-expanded', String(open))
+    toggleEx.textContent = open ? '收起名片 ▴' : '交换友链 ▾'
+  }
+
+  toggleEx?.addEventListener('click', () => {
+    if (!exchangeBox) return
+    setExchangeOpen(exchangeBox.hidden)
+  })
+  openExFromEmpty?.addEventListener('click', () => {
+    setExchangeOpen(true)
+    exchangeBox?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  })
+
+  document.querySelectorAll('[data-tavern-jump]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-tavern-jump')
+      if (target === 'exchange') {
+        setExchangeOpen(true)
+        exchangeBox?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else if (target === 'allies') {
+        document.getElementById('allies')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else if (target === 'guestbook') {
+        document.getElementById('guestbook')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
+  )
+
+  copyBtn?.addEventListener('click', async () => {
+    const card = `站名：${siteTitle}\n链接：${siteUrl}\n简介：${siteTagline}的 RPG 博客`
+    try {
+      await navigator.clipboard.writeText(card)
+      const prev = copyBtn.textContent
+      copyBtn.textContent = '已复制本站名片 ✓'
+      setTimeout(() => {
+        copyBtn.textContent = prev
+      }, 2000)
+    } catch {
+      copyBtn.textContent = '请手动选中上方信息复制'
+    }
+  })
+
+  // —— 留言板加载过渡：像素宝剑充能，giscus 加载完成后淡出 ——
+  const gbSword = document.getElementById('gbSword')
+  let swordTimer = null
+  if (gbSword) {
+    const gbSegs = Array.from(gbSword.querySelectorAll('.seg'))
+    const gbN = gbSegs.length
+    let gbFilled = 0
+    swordTimer = window.setInterval(() => {
+      gbFilled = (gbFilled + 1) % (gbN + 1)
+      gbSegs.forEach((seg, i) => seg.classList.toggle('on', i < gbFilled))
+    }, 110)
+  }
+
+  const gbStage = document.getElementById('gbStage')
+  const gbLoader = document.getElementById('gbLoader')
+  if (gbStage && gbLoader) {
+    let gbResize = 0
+    let gbDone = false
+    const gbHide = () => {
+      if (gbDone) return
+      gbDone = true
+      if (swordTimer !== null) window.clearInterval(swordTimer)
+      gbLoader.classList.add('hidden')
+      setTimeout(() => gbLoader.remove(), 450)
+    }
+
+    window.addEventListener('message', (e) => {
+      const h = e.data?.giscus?.resizeHeight
+      if (typeof h === 'number' && h > 0 && ++gbResize >= 2) gbHide()
+    })
+
+    setTimeout(gbHide, 3000)
+  }
+</script>

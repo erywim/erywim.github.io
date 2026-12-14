@@ -38,9 +38,11 @@ bun run clean              # 清缓存：rm -rf .astro .vercel dist
 | `/blog` | 冒险记录（文章列表，按时间倒序，S/A/B/C 难度徽章） | `src/content/blog/` |
 | `/blog/[id]` | 任务详情（文章正文卷轴 + 上/下一任务） | `src/content/blog/` |
 | `/about` | 勇者档案（角色面板 + 技能 + 冒险历程） | `src/data/hero.json` |
-| `/links` | 伙伴酒馆（友链） | `src/data/friends.json` |
-| `/ideas` | 灵感火花（idea/todo 的 RPG 火花看板：主线/支线、难度星级、目标清单、EXP/金币，只读·分页） | `src/content/quest/` |
-| `/guestbook` | 留言板（giscus · GitHub Discussions 后端，未配置 `repoId`/`categoryId` 时显示占位） | `src/data/site.ts` |
+| `/links` | 伙伴酒馆（伙伴名单 + 交换友链名片 + 冒险者留言板 giscus，沿用 `/guestbook` 历史 Discussion） | `src/data/friends.json` + `src/data/site.ts` |
+| `/chatter` | 篝火营地（双栏合并：左·篝火手记时间线 + 右·灵感火花看板） | `src/content/chatter/` + `src/content/quest/` |
+| `/chatter/[id]` | 篝火手记详情（手记正文卷轴 + 上/下一则） | `src/content/chatter/` |
+| `/ideas` | 跳转桩（noindex，自动重定向至 `/chatter#sparks`） | — |
+| `/guestbook` | 跳转桩（noindex，自动重定向至 `/links#guestbook`） | — |
 | `/search` | 站内搜索（pagefind） | 构建时自动索引 |
 | `/eeeeerywim` | 开发后台（noindex 隐藏路由；登录后九域内容管理 + 访问统计） | worker API + D1 |
 | `/404` | 迷路页 | — |
@@ -66,6 +68,6 @@ bun run clean              # 清缓存：rm -rf .astro .vercel dist
 - **改代码前必须先拉取远程**（`git pull --rebase`）：后台系统可随时经 GitHub API 向 master 推送内容提交，本地不拉就动手极易冲突/覆盖。每次会话开始改代码、以及每次提交推送前，都先拉一次。
 - 站点已配置 `locale: zh-CN`。
 - 友链不再用 `public/links.json`（数据在 `src/data/friends.json`）。hero/friends/timeline/home 四个数据文件已由 .ts 迁为 .json（可被后台发布器生成）。
-- 文章评论系统未集成（astro-pure 的 waline 集成保持关闭）；`/guestbook` 留言板用 giscus（后端=本仓库 GitHub Discussions，零部署零密钥），配置在 `site.giscus`，`repoId`/`categoryId` 未填时显示「尚未开放」占位。
+- 文章评论系统未集成（astro-pure 的 waline 集成保持关闭）；留言板已并入 `/links` 伙伴酒馆，用 giscus（后端=本仓库 GitHub Discussions，零部署零密钥，通过 `data-mapping='specific'` + `data-term='/guestbook'` 保留原 `/guestbook` 历史留言），配置在 `site.giscus`，`repoId`/`categoryId` 未填时显示「尚未开放」占位。
 - 新增文章/周报后 `bun run dev` 自动刷新；统计数值会自动更新。
 - **内容双态模型**：D1 是草稿区（`worker/` 的 `/admin/*` API），Git 仓库是发布区；后台「发布」经 GitHub Contents API 提交文件触发既有 Actions 构建，「从仓库同步」反向对账（强制覆盖工作区）。push 部署完成后 Actions 回调 `worker` 的 `POST /hooks/sync` 做**安全同步**（跳过 dirty 行，仓库外的删除/修改几十秒内自动对齐进 D1；需 secret `CI_SYNC_TOKEN` 两边同值）。手改 md 后在后台发布会得到 409 冲突提示（sha 乐观锁），界面二选一处理（仓库文件已删时「拉取覆盖」= 移除本地行，「强制发布」= 重建文件）。首页天空 3 秒内连点 10 次可传送进后台。

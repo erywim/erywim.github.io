@@ -1,66 +1,540 @@
 ---
-import { site } from '@/data/site'
-
 import Breadcrumb from '@/components/famicom/Breadcrumb.astro'
 import CmdMenu from '@/components/famicom/CmdMenu.astro'
 import Dialogue from '@/components/famicom/Dialogue.astro'
 import FamicomLayout from '@/components/famicom/FamicomLayout.astro'
 import Panel from '@/components/famicom/Panel.astro'
-import { getPublishedChatter } from '@/utils/collections'
+import { STATUS, TYPE } from '@/data/quest'
+import { site } from '@/data/site'
+import { getPublishedChatter, getQuests } from '@/utils/collections'
 import { formatLogDate } from '@/utils/format'
 
 const chatter = await getPublishedChatter()
+const quests = await getQuests()
+
+// 篝火手记标签统计（按频次降序 → 标签名升序）
+const tagCounts = new Map<string, number>()
+for (const entry of chatter) {
+  for (const tag of entry.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1)
+  }
+}
+const chatterTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+
+// 灵感火花统计：主线 / 支线 / 进行中 / 已完成
+const countMain = quests.filter((q) => q.data.type === 'main').length
+const countSide = quests.filter((q) => q.data.type === 'side').length
+const countActive = quests.filter((q) => q.data.status === 'active').length
+const countDone = quests.filter((q) => q.data.status === 'done').length
+
+// 难度星级（服务端渲染卡片 + 客户端详情弹窗复用同一规则）
+const starRow = (diff: number, max = 3) =>
+  Array.from(
+    { length: max },
+    (_, i) =>
+      `<svg class="q-star${i < diff ? '' : ' off'}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><use href="#it-star"/></svg>`
+  ).join('')
+
+// 目标进度条（服务端渲染卡片用）
+const progressHtml = (q: { objectives: { t: string; done: boolean }[]; status: string }) => {
+  const objs = q.objectives || []
+  const doneN = objs.filter((o) => o.done).length
+  if (objs.length) {
+    const segs = objs.map((o) => `<i class="${o.done ? 'on' : ''}"></i>`).join('')
+    return `<div class="q-prog">${segs}</div><span class="q-pct">${doneN}/${objs.length}</span>`
+  }
+  const on = q.status === 'done' ? 'on' : ''
+  const pct = q.status === 'done' ? '✓' : '—'
+  return `<div class="q-prog"><i class="${on}"></i></div><span class="q-pct">${pct}</span>`
+}
+
+// 内嵌 JSON（火花详情弹窗用），与服务端同一数据源
+const payload = {
+  quests: quests.map((q) => ({
+    id: q.id,
+    type: q.data.type,
+    status: q.data.status,
+    diff: q.data.diff,
+    title: q.data.title,
+    desc: q.data.desc,
+    objectives: q.data.objectives,
+    exp: q.data.exp,
+    gold: q.data.gold
+  })),
+  TYPE,
+  STATUS
+}
 ---
 
-<FamicomLayout title='篝火手记'>
-  <Breadcrumb items={[{ label: '■ 标题画面', href: '/' }, { label: '篝火手记' }]} />
+<FamicomLayout title='篝火营地' description='在篝火边记下的手记随想，与转瞬即逝的灵感火花待办。'>
+  <Breadcrumb items={[{ label: '■ 标题画面', href: '/' }, { label: '篝火营地' }]} />
 
   <CmdMenu active='chatter' />
 
-  <Panel title='篝火手记' en={`CAMPFIRE NOTES · ${chatter.length}`} class='reveal'>
-    {
-      chatter.length === 0 && (
-        <p style='padding:14px 16px;color:var(--dim)'>篝火还没点起，下一条手记可以从这里开始。</p>
-      )
-    }
-    {
-      chatter.length > 0 && (
-        <ul class='timeline'>
-          {chatter.map((entry) => (
-            <li class='tl-item'>
-              <span class='tl-rail' aria-hidden='true'>
-                <i class='tl-node' />
-              </span>
-              <div class='tl-body'>
-                <article class='tl-card'>
-                  <div class='quest-main'>
-                    <span class='tl-date'>{formatLogDate(entry.data.publishDate)}</span>
-                    <h3>
-                      <a href={`/chatter/${entry.id}`}>{entry.data.title}</a>
-                    </h3>
-                    <p>{entry.data.description}</p>
-                    <div class='quest-tags'>
-                      {entry.data.tags.map((tag) => (
-                        <span class='tag'>{tag}</span>
-                      ))}
-                      <a class='px-link' href={`/chatter/${entry.id}`}>
-                        翻开手记 →
-                      </a>
+  <!-- 篝火营地总览横幅 -->
+  <section class='camp-banner reveal' aria-label='篝火营地概览'>
+    <div class='camp-hero'>
+      <div class='fire-pit' aria-hidden='true'>
+        <svg class='fire-svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>
+          <g class='fire-f1'>
+            <rect x='4' y='1' width='1' height='1' fill='var(--gold-hi)' />
+            <rect x='11' y='2' width='1' height='1' fill='var(--red-hi)' />
+            <rect x='7' y='2' width='2' height='2' fill='var(--red)' />
+            <rect x='6' y='4' width='4' height='2' fill='var(--orange)' />
+            <rect x='5' y='6' width='6' height='4' fill='var(--red)' />
+            <rect x='6' y='7' width='4' height='3' fill='var(--gold-hi)' />
+            <rect x='7' y='8' width='2' height='2' fill='#fff6d6' />
+          </g>
+          <g class='fire-f2'>
+            <rect x='5' y='2' width='1' height='1' fill='var(--gold-hi)' />
+            <rect x='10' y='1' width='1' height='1' fill='var(--gold)' />
+            <rect x='8' y='2' width='2' height='2' fill='var(--orange)' />
+            <rect x='5' y='4' width='6' height='2' fill='var(--red)' />
+            <rect x='5' y='6' width='6' height='4' fill='var(--orange)' />
+            <rect x='6' y='6' width='4' height='4' fill='var(--gold)' />
+            <rect x='7' y='7' width='2' height='3' fill='#fff6d6' />
+          </g>
+          <rect x='3' y='10' width='10' height='2' fill='#8f563b' />
+          <rect x='2' y='11' width='12' height='2' fill='#6b3e28' />
+          <rect x='4' y='12' width='8' height='1' fill='#a86a48' />
+          <rect x='2' y='13' width='3' height='2' fill='var(--dim)' />
+          <rect x='6' y='13' width='4' height='2' fill='var(--line)' />
+          <rect x='11' y='13' width='3' height='2' fill='var(--dim)' />
+        </svg>
+      </div>
+      <div class='camp-copy'>
+        <div class='kicker'><span class='dot'></span>CAMPFIRE · 火星跳动，手记生温</div>
+        <h1>篝火营地 <span class='en'>NOTES × SPARKS</span></h1>
+        <p>把转瞬即逝的「灵感火花」钉上木板，沉下来的思考写成「篝火手记」——火种成熟，便落笔成篇。</p>
+      </div>
+    </div>
+    <div class='camp-metrics'>
+      <button class='cm-cell' data-camp-jump='notes' type='button'>
+        <b class='gold'>{chatter.length}</b>
+        <span>手记 NOTES</span>
+      </button>
+      <button class='cm-cell' data-camp-jump='sparks' type='button'>
+        <b class='cyan'>{quests.length}</b>
+        <span>火花 SPARKS</span>
+      </button>
+      <button class='cm-cell' data-camp-jump='active' type='button'>
+        <b class='red'>{countActive}</b>
+        <span>进行中 HOT</span>
+      </button>
+      <button class='cm-cell' data-camp-jump='done' type='button'>
+        <b class='green'>{countDone}</b>
+        <span>已完成 DONE</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 移动端双栏切换条（<= 860px 显示） -->
+  <div class='mobile-split-switch' role='tablist' aria-label='切换篝火手记与灵感火花'>
+    <button class='on' data-msplit='notes' role='tab' aria-selected='true' type='button'>
+      ♨ 篝火手记 ({chatter.length})
+    </button>
+    <button data-msplit='sparks' role='tab' aria-selected='false' type='button'>
+      ✦ 灵感火花 ({quests.length})
+    </button>
+  </div>
+
+  <!-- 方案 A · 双栏营地：左 60% 篝火手记时间线 + 右 40% 粘性灵感火花栏 -->
+  <div class='camp-split' id='campSplit' data-mview='notes'>
+    <div class='camp-main' id='notes'>
+      <Panel title='篝火手记' en='CAMPFIRE NOTES' metaId='noteCount' class='reveal'>
+        {
+          chatterTags.length > 0 && (
+            <div class='filter-row' aria-label='按标签筛选篝火手记'>
+              <span class='fl'>标签</span>
+              <button class='q-filter on' data-note-tag='all' type='button'>
+                全部 <span class='n'>{chatter.length}</span>
+              </button>
+              {chatterTags.map(([tag, n]) => (
+                <button class='q-filter' data-note-tag={tag} type='button'>
+                  #{tag} <span class='n'>{n}</span>
+                </button>
+              ))}
+            </div>
+          )
+        }
+        {
+          chatter.length === 0 ? (
+            <p style='padding:14px 16px;color:var(--dim)'>篝火还没点起，下一条手记可以从这里开始。</p>
+          ) : (
+            <>
+              <ul class='timeline' id='noteTimeline'>
+                {chatter.map((entry) => (
+                  <li class='tl-item' data-tags={JSON.stringify(entry.data.tags)}>
+                    <span class='tl-rail' aria-hidden='true'>
+                      <i class='tl-node' />
+                    </span>
+                    <div class='tl-body'>
+                      <article class='tl-card'>
+                        <div class='quest-main'>
+                          <span class='tl-date'>{formatLogDate(entry.data.publishDate)}</span>
+                          <h3>
+                            <a href={`/chatter/${entry.id}`}>{entry.data.title}</a>
+                          </h3>
+                          {entry.data.description && <p>{entry.data.description}</p>}
+                          <div class='quest-tags'>
+                            {entry.data.tags.map((tag) => (
+                              <span class='tag'>{tag}</span>
+                            ))}
+                            <a class='px-link' href={`/chatter/${entry.id}`}>
+                              翻开手记 →
+                            </a>
+                          </div>
+                        </div>
+                      </article>
                     </div>
-                  </div>
-                </article>
+                  </li>
+                ))}
+              </ul>
+              <div class='empty' id='noteEmpty' hidden>
+                <b>NO NOTES</b>这个标签下还没有手记，试试切换其它标签。
               </div>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </Panel>
+            </>
+          )
+        }
+      </Panel>
+    </div>
+
+    <aside class='camp-side' id='sparks' aria-label='灵感火花看板'>
+      <Panel title='灵感火花' en='SPARKS' metaId='questCount' class='reveal'>
+        <div class='filter-row' data-od-id='quest-filter' aria-label='筛选灵感火花'>
+          <span class='fl'>筛选</span>
+          <button class='q-filter on' data-filter='all' type='button'>全部 <span class='n'>{quests.length}</span></button>
+          <button class='q-filter' data-filter='active' type='button'>进行中 <span class='n'>{countActive}</span></button>
+          <button class='q-filter' data-filter='main' type='button'>主线 <span class='n'>{countMain}</span></button>
+          <button class='q-filter' data-filter='side' type='button'>支线 <span class='n'>{countSide}</span></button>
+          <button class='q-filter' data-filter='done' type='button'>已完成 <span class='n'>{countDone}</span></button>
+        </div>
+
+        <div class='spark-stack' id='questGrid'>
+          {
+            quests.map((q) => (
+              <article
+                class={`q-card ${q.data.type}`}
+                data-id={q.id}
+                data-type={q.data.type}
+                data-status={q.data.status}
+                tabindex='0'
+                role='button'
+                aria-haspopup='dialog'
+                title='点击查看详情'
+              >
+                <div class='q-head'>
+                  <span class={`q-type ${q.data.type}`}>{TYPE[q.data.type].name}</span>
+                  <span class={`q-status ${q.data.status}`}>{STATUS[q.data.status].name}</span>
+                  <span class='q-stars' set:html={starRow(q.data.diff)} />
+                </div>
+                <h3>{q.data.title}</h3>
+                {q.data.desc && <p class='q-desc'>{q.data.desc}</p>}
+                <div class='q-progrow' set:html={progressHtml(q.data)} />
+                <div class='q-foot'>
+                  {q.data.objectives.length > 0 && (
+                    <span class='q-obj-hint'>{q.data.objectives.length} 项子目标</span>
+                  )}
+                  <span class='q-reward'>
+                    <span class='rw-exp'>EXP {q.data.exp}</span>
+                    <span class='rw-g'>
+                      <svg viewBox='0 0 16 16' shape-rendering='crispEdges' aria-hidden='true'>
+                        <use href='#it-coin' />
+                      </svg>
+                      {q.data.gold}
+                    </span>
+                  </span>
+                  <span class='q-open'>▶</span>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <div class='empty' id='questEmpty' hidden>
+          <b>NO SPARK</b>这个分组里还没有火花，试试切换其它筛选。
+        </div>
+        <div class='q-pager' id='qPager' hidden>
+          <button class='q-pg-btn' id='qPrev' type='button'>◀ 上一页</button>
+          <span class='q-pg-info' id='qPgInfo'>1 / 1</span>
+          <button class='q-pg-btn' id='qNext' type='button'>下一页 ▶</button>
+        </div>
+      </Panel>
+    </aside>
+  </div>
 
   <Dialogue
     speaker={site.heroName}
     avatar
     class='reveal'
-    typewriter='这里收着冒险途中在篝火边记下的几句话。可能是突发奇想，也可能只是一天结束时的一页小记。'
+    typewriter='灵感火花和篝火手记本来就在同一堆火旁边——刚蹦出来的念头先钉成火花，想透了就围着篝火写进手记里。'
   />
+
+  <!-- 火花详情弹窗（只读：目标勾选态为静态展示，不可点击） -->
+  <div class='q-overlay' id='qOverlay' aria-hidden='true'>
+    <div class='q-panel' role='dialog' aria-modal='true' aria-label='火花详情'>
+      <div class='q-titlebar'>
+        ✦ 火花详情 <span class='en'>SPARK</span>
+        <button class='q-x' id='qClose' type='button' aria-label='关闭'>✕</button>
+      </div>
+      <div class='q-body'>
+        <div class='q-icon' id='qIcon'></div>
+        <div class='q-main' id='qMain'></div>
+      </div>
+    </div>
+  </div>
+
+  <div id='quest-data' hidden>{JSON.stringify(payload)}</div>
 </FamicomLayout>
+
+<script>
+  const $ = (s: string) => document.querySelector(s) as HTMLElement | null
+  const esc = (s: string) =>
+    String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string))
+
+  interface QObjective {
+    t: string
+    done: boolean
+  }
+  interface QQuest {
+    id: string
+    type: 'main' | 'side'
+    status: 'todo' | 'active' | 'done'
+    diff: number
+    title: string
+    desc: string
+    objectives: QObjective[]
+    exp: number
+    gold: number
+  }
+  interface QData {
+    quests: QQuest[]
+    TYPE: Record<string, { name: string; en: string }>
+    STATUS: Record<string, { name: string; en: string }>
+  }
+
+  let data: QData | null = null
+  try {
+    data = JSON.parse($('#quest-data')?.textContent || '')
+  } catch {}
+
+  // —— 移动端视图切换（支持 #sparks 直达） ——
+  const campSplit = $('#campSplit')
+  function setMobileView(view: 'notes' | 'sparks') {
+    if (!campSplit) return
+    campSplit.dataset.mview = view
+    document.querySelectorAll<HTMLElement>('[data-msplit]').forEach((b) => {
+      const on = b.dataset.msplit === view
+      b.classList.toggle('on', on)
+      b.setAttribute('aria-selected', String(on))
+    })
+  }
+  document.querySelectorAll<HTMLElement>('[data-msplit]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const v = b.dataset.msplit === 'sparks' ? 'sparks' : 'notes'
+      setMobileView(v)
+    })
+  )
+
+  // —— 左栏：篝火手记标签筛选 ——
+  const noteItems = Array.from(document.querySelectorAll<HTMLElement>('#noteTimeline .tl-item'))
+  let noteTag = 'all'
+
+  function renderNotes() {
+    let shown = 0
+    noteItems.forEach((li) => {
+      let tags: string[] = []
+      try {
+        tags = JSON.parse(li.dataset.tags || '[]')
+      } catch {}
+      const match = noteTag === 'all' || tags.includes(noteTag)
+      li.hidden = !match
+      if (match) shown += 1
+    })
+    const noteEmpty = $('#noteEmpty')
+    if (noteEmpty) noteEmpty.hidden = shown > 0
+    const noteCount = $('#noteCount')
+    if (noteCount) noteCount.textContent = `${shown} / ${noteItems.length} 篇`
+    document.querySelectorAll<HTMLElement>('[data-note-tag]').forEach((b) =>
+      b.classList.toggle('on', b.dataset.noteTag === noteTag)
+    )
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-note-tag]').forEach((b) =>
+    b.addEventListener('click', () => {
+      noteTag = b.dataset.noteTag || 'all'
+      renderNotes()
+    })
+  )
+
+  // —— 右栏：灵感火花筛选 + 分页 + 详情弹窗 ——
+  const PAGE_SIZE = 6
+  const grid = $('#questGrid')
+  const allCards = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.q-card')) : []
+  const overlay = $('#qOverlay')
+  let filter = 'all'
+  let page = 1
+
+  const starRow = (diff: number, max = 3) =>
+    Array.from(
+      { length: max },
+      (_, i) =>
+        `<svg class="q-star${i < diff ? '' : ' off'}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><use href="#it-star"/></svg>`
+    ).join('')
+
+  const filteredQuests = () =>
+    allCards.filter((card) => {
+      if (filter === 'all') return true
+      if (filter === 'active') return card.dataset.status === 'active'
+      if (filter === 'done') return card.dataset.status === 'done'
+      return card.dataset.type === filter
+    })
+
+  function renderQuests() {
+    const list = filteredQuests()
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
+    if (page > totalPages) page = totalPages
+    const start = (page - 1) * PAGE_SIZE
+    const visible = new Set(list.slice(start, start + PAGE_SIZE))
+    allCards.forEach((card) => {
+      card.hidden = !visible.has(card)
+    })
+    const questEmpty = $('#questEmpty')
+    if (questEmpty) questEmpty.hidden = list.length > 0
+    const questCount = $('#questCount')
+    if (questCount) questCount.textContent = `${list.length} / ${allCards.length} 枚`
+
+    document.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) =>
+      b.classList.toggle('on', b.dataset.filter === filter)
+    )
+
+    const pager = $('#qPager')
+    if (pager) pager.hidden = totalPages <= 1
+    const info = $('#qPgInfo')
+    if (info) info.textContent = `${page} / ${totalPages}`
+    const prev = $('#qPrev') as HTMLButtonElement | null
+    const next = $('#qNext') as HTMLButtonElement | null
+    if (prev) prev.disabled = page <= 1
+    if (next) next.disabled = page >= totalPages
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      filter = b.dataset.filter || 'all'
+      page = 1
+      renderQuests()
+    })
+  )
+  $('#qPrev')?.addEventListener('click', () => {
+    if (page > 1) {
+      page -= 1
+      renderQuests()
+    }
+  })
+  $('#qNext')?.addEventListener('click', () => {
+    const total = Math.max(1, Math.ceil(filteredQuests().length / PAGE_SIZE))
+    if (page < total) {
+      page += 1
+      renderQuests()
+    }
+  })
+
+  // 顶部横幅统计按钮快捷定位
+  document.querySelectorAll<HTMLElement>('[data-camp-jump]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.campJump
+      if (target === 'notes') {
+        noteTag = 'all'
+        renderNotes()
+        setMobileView('notes')
+        $('#notes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        filter = target === 'active' ? 'active' : target === 'done' ? 'done' : 'all'
+        page = 1
+        renderQuests()
+        setMobileView('sparks')
+        $('#sparks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
+  )
+
+  // 详情弹窗（只读）
+  function openModal(id: string) {
+    const q = data?.quests.find((x) => x.id === id)
+    if (!q || !data || !overlay) return
+    const { TYPE, STATUS } = data
+    const icon = q.type === 'main' ? 'it-sword' : 'it-scroll'
+    const objRows = (q.objectives || []).length
+      ? q.objectives
+          .map(
+            (o) =>
+              `<div class="q-obj${o.done ? ' done' : ''}"><span class="q-chk"></span><span>${esc(o.t)}</span></div>`
+          )
+          .join('')
+      : '<p class="q-noobj">暂无目标清单。</p>'
+
+    const qIcon = $('#qIcon')
+    const qMain = $('#qMain')
+    if (qIcon)
+      qIcon.innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#${icon}"/></svg>`
+    if (qMain)
+      qMain.innerHTML = `
+        <h3>${esc(q.title)}</h3>
+        <div class="q-meta">
+          <span class="q-type ${q.type}">${TYPE[q.type].name}</span>
+          <span class="q-status ${q.status}">${STATUS[q.status].name}</span>
+        </div>
+        <div class="q-stars-row">${starRow(q.diff)}<span class="q-diff">难度 ${q.diff}/3</span></div>
+        ${q.desc ? `<p class="q-desc-full">${esc(q.desc)}</p>` : ''}
+        <div class="q-sec-label">目标清单 OBJECTIVES</div>
+        ${objRows}
+        <div class="q-reward-row">
+          <span class="lb">任务奖励</span>
+          <span class="rw-exp">EXP ${q.exp}</span>
+          <span class="rw-g"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#it-coin"/></svg>${q.gold}</span>
+        </div>
+        <div class="q-actions"><button class="q-btn ghost" id="qCancel" type="button">关闭</button></div>`
+
+    overlay.classList.add('show')
+    overlay.setAttribute('aria-hidden', 'false')
+    document.body.style.overflow = 'hidden'
+    $('#qClose')?.focus()
+  }
+
+  function closeModal() {
+    if (!overlay) return
+    overlay.classList.remove('show')
+    overlay.setAttribute('aria-hidden', 'true')
+    document.body.style.overflow = ''
+  }
+
+  grid?.addEventListener('click', (e) => {
+    const card = (e.target as HTMLElement).closest('.q-card') as HTMLElement | null
+    if (card?.dataset.id) openModal(card.dataset.id)
+  })
+  grid?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const card = (e.target as HTMLElement).closest('.q-card') as HTMLElement | null
+    if (card?.dataset.id) {
+      e.preventDefault()
+      openModal(card.dataset.id)
+    }
+  })
+
+  overlay?.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement
+    if (t === overlay || t.closest('#qClose') || t.closest('#qCancel')) closeModal()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay?.classList.contains('show')) closeModal()
+  })
+
+  // 响应 #sparks 锚点（含 /ideas 重定向落地）
+  function syncHash() {
+    if (window.location.hash === '#sparks') setMobileView('sparks')
+  }
+  window.addEventListener('hashchange', syncHash)
+
+  syncHash()
+  renderNotes()
+  renderQuests()
+</script>
