@@ -51,6 +51,7 @@ const DOMAIN_UI = [
   {
     key: 'chatter',
     label: '篝火手记',
+    group: '篝火营地',
     fileKind: 'collection',
     titleKey: 'title',
     fields: [
@@ -80,6 +81,7 @@ const DOMAIN_UI = [
   {
     key: 'quest',
     label: '灵感火花',
+    group: '篝火营地',
     fileKind: 'collection',
     titleKey: 'title',
     fields: [
@@ -191,6 +193,7 @@ const DOMAIN_UI = [
         <div class='adm-body'>
           <nav class='adm-nav' id='admNav'></nav>
           <div class='adm-main'>
+            <div class='adm-subtabs' id='admSubtabs' hidden></div>
             <div class='adm-list' id='admList'></div>
             <div class='adm-editor' id='admEditor' hidden></div>
           </div>

@@ -39,6 +39,8 @@ interface FieldUI {
 interface DomainUI {
   key: string
   label: string
+  /** 归入同一导航入口的分组名；同组域在导航里合并，用子标签切换 */
+  group?: string
   fileKind: 'collection' | 'json-array' | 'json-single'
   titleKey: string
   fields: FieldUI[]
@@ -121,6 +123,8 @@ function toLogin(message?: string): void {
   S.loggedIn = false
   // 清 DOM，不残留任何已加载的管理数据（规格 admin-ui「会话状态与登出」）
   $('admNav').replaceChildren()
+  $('admSubtabs').replaceChildren()
+  $('admSubtabs').hidden = true
   $('admList').replaceChildren()
   $('admEditor').replaceChildren()
   $('admLog').replaceChildren()
@@ -164,21 +168,77 @@ async function refreshSummary(): Promise<void> {
   renderNav()
 }
 
+interface DomainGroup {
+  label: string
+  members: DomainUI[]
+}
+
+/** 按 group 合并域，保持 DOMAIN_UI 里的原始顺序 */
+function domainGroups(): DomainGroup[] {
+  const groups: DomainGroup[] = []
+  const byLabel = new Map<string, DomainGroup>()
+  for (const d of S.domains) {
+    if (!d.group) {
+      groups.push({ label: d.label, members: [d] })
+      continue
+    }
+    let g = byLabel.get(d.group)
+    if (!g) {
+      g = { label: d.group, members: [] }
+      byLabel.set(d.group, g)
+      groups.push(g)
+    }
+    g.members.push(d)
+  }
+  return groups
+}
+
+/** 分组域的子标签（如 篝火营地 → 手记 / 火花）；非分组域隐藏 */
+function renderSubtabs(): void {
+  const box = $('admSubtabs')
+  box.replaceChildren()
+  const d = S.domains.find((x) => x.key === S.current)
+  const members = d?.group ? S.domains.filter((x) => x.group === d.group) : []
+  if (!d?.group || members.length < 2) {
+    box.hidden = true
+    return
+  }
+  box.hidden = false
+  for (const m of members) {
+    box.append(
+      el(
+        'button',
+        {
+          class: `adm-subtab${m.key === S.current ? ' active' : ''}`,
+          type: 'button',
+          onclick: () => {
+            if (m.key !== S.current) void selectDomain(m.key)
+          }
+        },
+        m.label
+      )
+    )
+  }
+}
+
 function renderNav(): void {
   const nav = $('admNav')
   nav.replaceChildren()
-  for (const d of S.domains) {
-    const stat = summaryCache?.domains[d.key]
-    const dirtyN = (stat?.dirty ?? 0) + (stat?.deleted ?? 0)
+  for (const g of domainGroups()) {
+    const stats = g.members.map((m) => summaryCache?.domains[m.key])
+    const total = stats.reduce((n, s) => n + (s?.total ?? 0), 0)
+    const dirtyN = stats.reduce((n, s) => n + (s?.dirty ?? 0) + (s?.deleted ?? 0), 0)
+    const active = g.members.some((m) => m.key === S.current)
+    const target = g.members.find((m) => m.key === S.current)?.key ?? g.members[0].key
     const btn = el(
       'button',
       {
-        class: `adm-nav-btn${d.key === S.current ? ' active' : ''}`,
+        class: `adm-nav-btn${active ? ' active' : ''}`,
         type: 'button',
-        onclick: () => void selectDomain(d.key)
+        onclick: () => void selectDomain(target)
       },
-      d.label,
-      stat ? el('span', { class: 'adm-nav-cnt' }, ` ${stat.total}`) : null,
+      g.label,
+      stats.some(Boolean) ? el('span', { class: 'adm-nav-cnt' }, ` ${total}`) : null,
       dirtyN > 0 ? el('span', { class: 'adm-nav-dirty' }, ` ●${dirtyN}`) : null
     )
     nav.append(btn)
@@ -208,6 +268,7 @@ async function selectDomain(key: string): Promise<void> {
   const d = S.domains.find((x) => x.key === key)
   if (!d) return
   S.current = key
+  renderSubtabs()
   $('admEditor').hidden = true
   const list = $('admList')
   list.hidden = false
@@ -392,6 +453,7 @@ function statsParams(before?: number): string {
 
 async function openStats(): Promise<void> {
   S.current = STATS_KEY
+  renderSubtabs()
   $('admEditor').hidden = true
   const list = $('admList')
   list.hidden = false
