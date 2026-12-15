@@ -142,7 +142,7 @@ const bagItems = [...allTreasure].sort(() => Math.random() - 0.5).slice(0, 2)
                   </h3>
                   <p>{item.data.desc}</p>
                   <div class='tags'>
-                    {item.data.tags.map((t) => <span class={`vtag cat-${tagById[t].cat}`}>{tagById[t].name}</span>)}
+                    {item.data.tags.filter((t) => tagById[t]).map((t) => <span class={`vtag cat-${tagById[t].cat}`}>{tagById[t].name}</span>)}
                   </div>
                   <div class='btns'>
                     {
