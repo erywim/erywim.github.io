@@ -1,4 +1,6 @@
 ---
+// 50×30 的像素画，同色像素已并成一条路径。width / height 取 50×30 的整数倍，像素才不会糊。
+// .eye 睁眼、.lid 闭眼，眨眼动画在 famicom.css。
 interface Props {
   width?: number
   height?: number
@@ -6,65 +8,44 @@ interface Props {
   label?: string
 }
 
-const { width = 120, height = 64, class: className, label = '红鲤勇者' } = Astro.props
+const { width = 150, height = 90, class: className, label = '金鱼勇者' } = Astro.props
 ---
 
 <svg
   class={className}
   width={width}
   height={height}
-  viewBox='0 0 28 15'
+  viewBox='0 0 50 30'
   shape-rendering='crispEdges'
   aria-label={label}
 >
-  <rect x='9' y='0' width='3' height='1' fill='#e04030'/>
-  <rect x='0' y='1' width='3' height='1' fill='#e04030'/>
-  <rect x='9' y='1' width='4' height='1' fill='#e04030'/>
-  <rect x='0' y='2' width='5' height='1' fill='#e04030'/>
-  <rect x='9' y='2' width='5' height='1' fill='#e04030'/>
-  <rect x='0' y='3' width='7' height='1' fill='#e04030'/>
-  <rect x='9' y='3' width='6' height='1' fill='#e04030'/>
-  <rect x='0' y='4' width='14' height='1' fill='#e04030'/>
-  <rect x='21' y='4' width='4' height='1' fill='#2a2950'/>
-  <rect x='0' y='5' width='9' height='1' fill='#e04030'/>
-  <rect x='9' y='5' width='2' height='1' fill='#3b3a54' class='eye'/>
-  <rect x='11' y='5' width='2' height='1' fill='#fff4e6'/>
-  <rect x='13' y='5' width='1' height='1' fill='#e04030'/>
-  <rect x='21' y='5' width='2' height='1' fill='#9fe8f8'/>
-  <rect x='23' y='5' width='3' height='1' fill='#2a2950'/>
-  <rect x='0' y='6' width='8' height='1' fill='#e04030'/>
-  <rect x='8' y='6' width='2' height='1' fill='#3b3a54' class='eye'/>
-  <rect x='10' y='6' width='4' height='1' fill='#fff4e6'/>
-  <rect x='14' y='6' width='1' height='1' fill='#e04030'/>
-  <rect x='22' y='6' width='2' height='1' fill='#9fe8f8'/>
-  <rect x='24' y='6' width='3' height='1' fill='#2a2950'/>
-  <rect x='0' y='7' width='7' height='1' fill='#e04030'/>
-  <rect x='8' y='7' width='1' height='1' fill='#e04030'/>
-  <rect x='9' y='7' width='6' height='1' fill='#fff4e6'/>
-  <rect x='15' y='7' width='1' height='1' fill='#e04030'/>
-  <rect x='22' y='7' width='2' height='1' fill='#9fe8f8'/>
-  <rect x='24' y='7' width='3' height='1' fill='#2a2950'/>
-  <rect x='0' y='8' width='5' height='1' fill='#e04030'/>
-  <rect x='8' y='8' width='7' height='1' fill='#fff4e6'/>
-  <rect x='15' y='8' width='1' height='1' fill='#e04030'/>
-  <rect x='19' y='8' width='2' height='1' fill='#a03028'/>
-  <rect x='22' y='8' width='2' height='1' fill='#9fe8f8'/>
-  <rect x='24' y='8' width='3' height='1' fill='#2a2950'/>
-  <rect x='0' y='9' width='5' height='1' fill='#e04030'/>
-  <rect x='8' y='9' width='6' height='1' fill='#fff4e6'/>
-  <rect x='14' y='9' width='1' height='1' fill='#e04030'/>
-  <rect x='19' y='9' width='2' height='1' fill='#a03028'/>
-  <rect x='22' y='9' width='2' height='1' fill='#9fe8f8'/>
-  <rect x='24' y='9' width='3' height='1' fill='#2a2950'/>
-  <rect x='0' y='10' width='4' height='1' fill='#e04030'/>
-  <rect x='9' y='10' width='6' height='1' fill='#fff4e6'/>
-  <rect x='23' y='10' width='5' height='1' fill='#2a2950'/>
-  <rect x='1' y='11' width='3' height='1' fill='#e04030'/>
-  <rect x='9' y='11' width='5' height='1' fill='#fff4e6'/>
-  <rect x='23' y='11' width='3' height='1' fill='#2a2950'/>
-  <rect x='9' y='12' width='14' height='1' fill='#2a2950'/>
-  <rect x='8' y='13' width='14' height='1' fill='#b98a5e'/>
-  <rect x='8' y='14' width='14' height='1' fill='#b98a5e'/>
-  <rect x='9' y='5' width='1' height='1' fill='#ffffff' class='eye'/>
-  <rect x='9' y='5' width='2' height='1' fill='#3b3a54' class='lid'/>
+  <path fill='#8a1c2c' d='M3 0h5v1h-5zM18 0h2v1h-2zM2 1h1v1h-1zM8 1h2v1h-2zM15 1h3v1h-3zM20 1h2v1h-2zM1 2h1v1h-1zM10 2h2v1h-2zM14 2h1v1h-1zM22 2h2v1h-2zM0 3h1v3h-1zM12 3h1v1h-1zM15 3h1v1h-1zM24 3h1v1h-1zM13 4h2v1h-2zM25 4h2v1h-2zM27 5h2v1h-2zM1 6h1v2h-1zM29 6h1v1h-1zM30 7h2v1h-2zM2 8h1v1h-1zM32 8h1v2h-1zM3 9h1v3h-1zM33 10h1v2h-1zM4 11h1v1h-1zM2 12h1v4h-1zM34 12h1v3h-1zM35 15h1v2h-1zM3 16h1v1h-1zM34 16h1v2h-1zM2 17h1v2h-1zM32 17h2v2h-2zM1 19h1v3h-1zM32 19h1v1h-1zM15 20h2v1h-2zM30 20h2v1h-2zM14 21h1v1h-1zM18 21h1v1h-1zM29 21h1v1h-1zM0 22h1v2h-1zM13 22h1v1h-1zM19 22h3v1h-3zM25 22h4v1h-4zM12 23h1v1h-1zM22 23h3v1h-3zM1 24h1v1h-1zM10 24h2v1h-2z'/>
+  <path fill='#ffd3a1' d='M3 1h5v3h-5zM18 1h2v2h-2zM2 2h1v6h-1zM8 2h1v2h-1zM15 2h3v1h-3zM20 2h2v2h-2zM1 3h1v3h-1zM9 3h1v2h-1zM16 3h3v1h-3zM22 3h2v1h-2zM3 4h4v3h-4zM10 4h1v1h-1zM15 4h1v3h-1zM23 4h2v1h-2zM7 5h1v4h-1zM14 5h1v4h-1zM16 5h1v1h-1zM25 5h2v1h-2zM8 6h1v3h-1zM3 7h2v2h-2zM6 7h1v1h-1zM9 7h1v2h-1zM13 7h1v1h-1zM10 8h1v1h-1zM5 9h1v1h-1zM6 10h1v1h-1zM3 12h3v3h-3zM6 13h1v1h-1zM3 15h2v1h-2zM6 16h1v1h-1zM5 17h1v2h-1zM3 18h2v2h-2zM7 18h2v1h-2zM16 18h2v2h-2zM2 19h1v6h-1zM7 19h1v3h-1zM9 19h1v2h-1zM3 20h1v5h-1zM6 20h1v2h-1zM8 20h1v1h-1zM18 20h1v1h-1zM4 21h2v4h-2zM17 21h1v1h-1zM1 22h1v2h-1zM9 22h2v1h-2zM6 23h4v1h-4zM6 24h3v1h-3z'/>
+  <path fill='#ff8a55' d='M9 2h1v1h-1zM10 3h2v1h-2zM19 3h1v3h-1zM11 4h2v3h-2zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v2h-1zM22 4h1v1h-1zM10 5h1v1h-1zM13 5h1v2h-1zM17 5h1v2h-1zM16 6h1v2h-1zM12 7h1v1h-1zM11 8h1v4h-1zM13 8h1v1h-1zM4 9h1v2h-1zM8 9h3v1h-3zM14 9h1v2h-1zM5 10h1v2h-1zM9 10h2v1h-2zM12 10h1v1h-1zM6 11h2v2h-2zM10 11h1v1h-1zM13 11h1v1h-1zM8 12h2v1h-2zM6 14h5v1h-5zM5 15h5v1h-5zM4 16h2v1h-2zM7 16h1v1h-1zM11 16h2v1h-2zM3 17h2v1h-2zM6 17h1v1h-1zM9 17h3v2h-3zM18 18h3v1h-3zM8 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM18 19h2v1h-2zM12 20h1v3h-1zM11 21h1v3h-1zM13 21h1v1h-1zM10 23h1v1h-1zM9 24h1v1h-1z'/>
+  <path fill='#ff7550' d='M7 4h2v1h-2zM17 4h1v1h-1zM21 4h1v4h-1zM8 5h2v1h-2zM18 5h1v6h-1zM22 5h3v2h-3zM9 6h2v1h-2zM19 6h2v3h-2zM25 6h4v1h-4zM5 7h1v2h-1zM10 7h2v1h-2zM15 7h1v5h-1zM17 7h1v4h-1zM22 7h1v1h-1zM27 7h1v1h-1zM6 8h1v2h-1zM16 8h1v3h-1zM23 8h2v1h-2zM26 8h1v1h-1zM7 9h1v2h-1zM19 9h1v1h-1zM21 9h1v1h-1zM8 10h1v1h-1zM20 10h1v1h-1zM12 11h1v3h-1zM14 11h1v2h-1zM10 12h2v2h-2zM13 12h1v5h-1zM7 13h3v1h-3zM11 14h1v1h-1zM7 17h2v1h-2zM12 17h1v1h-1zM6 18h1v2h-1zM14 18h1v3h-1zM5 19h1v2h-1zM15 19h1v1h-1zM4 20h1v1h-1zM10 20h1v2h-1zM13 20h1v1h-1zM8 21h2v1h-2zM6 22h3v1h-3z'/>
+  <path fill='#2a2950' d='M44 4h4v2h-4zM43 5h1v16h-1zM44 6h3v18h-3zM47 20h1v1h-1z'/>
+  <path fill='#ffffff' d='M41 6h1v2h-1zM41 9h1v2h-1zM41 12h1v2h-1zM41 15h1v2h-1zM41 18h1v2h-1z'/>
+  <path fill='#9fe8f8' d='M42 6h1v2h-1zM42 9h1v2h-1zM42 12h1v2h-1zM42 15h1v2h-1zM42 18h1v2h-1z'/>
+  <path fill='#17162f' d='M47 6h1v14h-1zM41 24h8v1h-8z'/>
+  <path fill='#ffd9c2' d='M23 7h4v1h-4zM21 8h2v1h-2z'/>
+  <path fill='#ee4a35' d='M28 7h2v10h-2zM25 8h1v9h-1zM27 8h1v9h-1zM30 8h2v10h-2zM20 9h1v1h-1zM23 9h2v2h-2zM26 9h1v8h-1zM19 10h1v6h-1zM21 10h2v3h-2zM32 10h1v7h-1zM17 11h2v2h-2zM23 11h1v6h-1zM41 11h2v1h-2zM15 12h2v2h-2zM20 12h1v3h-1zM24 12h1v3h-1zM33 12h1v5h-1zM14 13h1v1h-1zM17 13h1v2h-1zM21 13h1v4h-1zM15 14h1v1h-1zM18 14h1v2h-1zM22 14h1v2h-1zM34 15h1v1h-1zM24 16h1v2h-1zM29 17h1v1h-1z'/>
+  <path fill='#c9302a' d='M12 8h1v2h-1zM13 9h1v2h-1zM22 9h1v1h-1zM8 11h2v1h-2zM16 11h1v1h-1zM20 11h1v1h-1zM24 11h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM12 14h1v2h-1zM16 14h1v2h-1zM10 15h2v1h-2zM20 15h1v1h-1zM24 15h1v1h-1zM8 16h3v1h-3zM13 17h2v1h-2zM22 17h1v1h-1zM12 18h2v1h-2zM21 18h1v1h-1zM11 19h2v1h-2zM11 20h1v1h-1z'/>
+  <path fill='#4cc3e6' d='M41 8h2v1h-2zM41 14h2v1h-2zM41 17h2v1h-2z'/>
+  <path fill='#fff3e0' d='M14 14h1v3h-1zM15 15h1v4h-1zM17 15h1v3h-1zM16 16h1v2h-1zM18 16h3v2h-3zM22 16h1v1h-1zM21 17h1v1h-1zM23 17h1v4h-1zM22 18h1v3h-1zM24 18h1v3h-1zM29 18h3v2h-3zM20 19h2v2h-2zM25 19h4v2h-4zM17 20h1v1h-1zM19 20h1v1h-1zM29 20h1v1h-1z'/>
+  <path fill='#ff9d90' d='M25 17h4v2h-4z'/>
+  <path fill='#f6d3b0' d='M19 21h10v1h-10zM22 22h3v1h-3z'/>
+  <path fill='#6d6790' d='M28 23h1v1h-1zM30 23h1v1h-1zM32 23h1v1h-1zM34 23h1v1h-1zM36 23h1v1h-1zM38 23h2v1h-2z'/>
+  <path fill='#a9a3cb' d='M29 23h1v1h-1zM31 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM37 23h1v1h-1z'/>
+  <path fill='#3b3a54' d='M28 24h12v1h-12z'/>
+  <path fill='#d9a877' d='M0 25h50v1h-50z'/>
+  <path fill='#b98a5e' d='M0 26h50v1h-50zM0 27h3v2h-3zM8 27h4v2h-4zM17 27h4v2h-4zM26 27h4v2h-4zM35 27h4v2h-4zM44 27h6v2h-6zM3 28h5v1h-5zM12 28h5v1h-5zM21 28h5v1h-5zM30 28h5v1h-5zM39 28h5v1h-5z'/>
+  <path fill='#a57a50' d='M3 27h5v1h-5zM12 27h5v1h-5zM21 27h5v1h-5zM30 27h5v1h-5zM39 27h5v1h-5z'/>
+  <path fill='#8e6540' d='M0 29h50v1h-50z'/>
+  <g class='eye'>
+    <path fill='#ffffff' d='M26 8h4v1h-4zM25 9h2v1h-2zM30 9h1v1h-1zM24 10h2v4h-2zM28 10h2v2h-2zM31 10h1v4h-1zM25 14h1v2h-1zM27 14h1v1h-1zM26 15h1v1h-1zM30 15h1v1h-1zM27 16h2v1h-2z'/>
+    <path fill='#231d3d' d='M27 9h3v1h-3zM26 10h2v4h-2zM30 10h1v5h-1zM28 12h2v4h-2zM26 14h1v1h-1zM27 15h1v1h-1z'/>
+  </g>
+  <g class='lid'>
+    <path fill='#231d3d' d='M25 12h1v2h-1zM31 12h1v2h-1zM26 13h5v2h-5z'/>
+  </g>
 </svg>

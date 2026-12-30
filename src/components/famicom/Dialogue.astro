@@ -8,7 +8,7 @@ interface Props {
   cursor?: boolean
   /** 是否显示说话人头像 */
   avatar?: boolean
-  /** 头像类型：'fish' 红鲤勇者 · 'miku' 初音老板娘 */
+  /** 头像类型：'fish' 金鱼勇者 · 'miku' 初音老板娘 */
   sprite?: 'fish' | 'miku'
   /** 打字机文本：设置后逐字打出（此时忽略 slot） */
   typewriter?: string
@@ -27,7 +27,7 @@ const txt = typewriter ?? undefined
           sprite === 'miku' ? (
             <img class='avatar-img' src={mikuAvatar.src} alt={speaker || '酒馆老板娘'} />
           ) : (
-            <FishSprite width={44} height={24} label={speaker || 'erywim'} />
+            <FishSprite width={50} height={30} label={speaker || 'erywim'} />
           )
         }
       </div>
