@@ -1,0 +1,1236 @@
+---
+/**
+ * 首页开场动画：标题被 BUG 魔王吃掉 → 金鱼勇者被打趴 → 喝咖啡 → 敲代码会心一击 → 夺回标题 → 首页展开。
+ * 标题和金鱼用的是标题屏里的真元素（放大、挪位），所以播完正好停在原来的首页上。
+ * 每人每天只播一次（按访客本地日期，记在 localStorage）；带锚点进入、系统开启「减少动态效果」时不播。必须紧跟在 .title-screen 之后。
+ */
+interface Props {
+  exp: number
+  gold: number
+  /** 喝咖啡后冒出的字，取自勇者档案的状态效果 */
+  coffee: string
+}
+const { exp, gold, coffee } = Astro.props
+---
+
+<div class='intro-stage' aria-hidden='true' data-pagefind-ignore>
+  <div class='in-back'><i></i><i></i></div>
+  <div class='in-rays'></div>
+  <div class='in-box'>
+    <div class='in-bug'>
+      <svg viewBox='0 0 64 52' shape-rendering='crispEdges'>
+        <g class='bug-body'>
+          <path fill='#2a1247' d='M8 1h5v1h-5zM31 1h2v1h-2zM51 1h5v1h-5zM8 2h1v3h-1zM12 2h1v1h-1zM30 2h1v2h-1zM33 2h1v2h-1zM51 2h1v1h-1zM55 2h1v3h-1zM12 3h2v1h-2zM22 3h1v1h-1zM41 3h1v1h-1zM50 3h2v1h-2zM12 4h1v1h-1zM15 4h1v1h-1zM23 4h1v1h-1zM29 4h1v2h-1zM34 4h1v2h-1zM40 4h1v1h-1zM48 4h1v1h-1zM51 4h1v1h-1zM8 5h7v1h-7zM17 5h2v1h-2zM22 5h3v1h-3zM39 5h3v1h-3zM45 5h2v1h-2zM49 5h7v1h-7zM15 6h2v1h-2zM18 6h2v1h-2zM22 6h1v2h-1zM24 6h2v1h-2zM28 6h1v2h-1zM35 6h1v2h-1zM38 6h2v1h-2zM41 6h1v2h-1zM44 6h2v1h-2zM47 6h2v1h-2zM16 7h2v1h-2zM19 7h2v1h-2zM25 7h2v1h-2zM37 7h2v1h-2zM43 7h2v1h-2zM46 7h2v1h-2zM17 8h2v1h-2zM20 8h2v1h-2zM26 8h2v1h-2zM36 8h2v1h-2zM42 8h2v1h-2zM45 8h2v1h-2zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h1v1h-1zM27 9h1v1h-1zM36 9h1v1h-1zM40 9h1v1h-1zM42 9h1v1h-1zM44 9h2v1h-2zM19 10h1v1h-1zM21 10h3v1h-3zM40 10h3v1h-3zM44 10h1v1h-1zM19 11h2v1h-2zM22 11h2v1h-2zM40 11h2v1h-2zM43 11h2v1h-2zM20 12h2v1h-2zM23 12h1v1h-1zM40 12h1v1h-1zM42 12h2v1h-2zM21 13h22v1h-22zM19 14h2v1h-2zM43 14h2v1h-2zM18 15h2v1h-2zM44 15h2v1h-2zM7 16h1v1h-1zM17 16h1v1h-1zM46 16h1v1h-1zM56 16h1v1h-1zM4 17h1v1h-1zM8 17h1v1h-1zM15 17h2v1h-2zM47 17h2v1h-2zM55 17h1v1h-1zM59 17h1v1h-1zM3 18h2v1h-2zM9 18h2v1h-2zM14 18h2v1h-2zM48 18h2v1h-2zM53 18h2v1h-2zM59 18h2v1h-2zM3 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM49 19h1v1h-1zM52 19h1v1h-1zM60 19h1v1h-1zM2 20h2v1h-2zM12 20h2v1h-2zM50 20h2v1h-2zM60 20h2v1h-2zM2 21h1v1h-1zM6 21h2v1h-2zM12 21h1v2h-1zM51 21h1v2h-1zM56 21h2v1h-2zM61 21h1v1h-1zM1 22h2v1h-2zM6 22h1v1h-1zM8 22h1v1h-1zM55 22h1v1h-1zM57 22h1v1h-1zM61 22h2v1h-2zM1 23h1v1h-1zM5 23h2v1h-2zM9 23h1v1h-1zM11 23h1v1h-1zM52 23h1v1h-1zM54 23h1v1h-1zM57 23h2v1h-2zM62 23h1v1h-1zM0 24h2v1h-2zM5 24h1v1h-1zM10 24h2v1h-2zM52 24h2v1h-2zM58 24h1v1h-1zM62 24h2v1h-2zM4 25h2v1h-2zM11 25h1v1h-1zM52 25h1v1h-1zM58 25h2v1h-2zM4 26h1v1h-1zM10 26h1v3h-1zM53 26h1v3h-1zM59 26h1v1h-1zM4 29h7v1h-7zM53 29h7v1h-7zM2 30h1v2h-1zM10 30h1v3h-1zM53 30h1v3h-1zM61 30h1v2h-1zM1 32h2v1h-2zM61 32h2v1h-2zM1 33h1v2h-1zM5 33h6v1h-6zM53 33h6v1h-6zM62 33h1v2h-1zM5 34h1v1h-1zM11 34h1v3h-1zM52 34h1v3h-1zM58 34h1v1h-1zM0 35h2v1h-2zM4 35h2v1h-2zM58 35h2v1h-2zM62 35h2v1h-2zM0 36h1v2h-1zM4 36h1v2h-1zM59 36h1v2h-1zM63 36h1v2h-1zM12 37h1v1h-1zM51 37h1v1h-1zM3 38h2v1h-2zM11 38h2v1h-2zM51 38h2v1h-2zM59 38h2v1h-2zM3 39h1v2h-1zM9 39h2v1h-2zM13 39h1v1h-1zM50 39h1v1h-1zM53 39h2v1h-2zM60 39h1v2h-1zM7 40h2v1h-2zM14 40h1v1h-1zM49 40h1v1h-1zM55 40h2v1h-2zM12 41h4v1h-4zM48 41h4v1h-4zM6 42h1v3h-1zM11 42h2v1h-2zM15 42h2v1h-2zM47 42h2v1h-2zM51 42h2v1h-2zM57 42h1v3h-1zM10 43h2v1h-2zM17 43h1v1h-1zM46 43h1v1h-1zM52 43h2v1h-2zM9 44h1v4h-1zM18 44h2v1h-2zM44 44h2v1h-2zM54 44h1v4h-1zM5 45h1v4h-1zM19 45h2v1h-2zM43 45h2v1h-2zM58 45h1v4h-1zM21 46h3v1h-3zM40 46h3v1h-3zM23 47h4v1h-4zM37 47h4v1h-4zM8 48h1v3h-1zM27 48h10v1h-10zM55 48h1v3h-1zM4 49h1v2h-1zM59 49h1v2h-1z'/>
+          <path fill='#ff5a63' d='M9 2h3v3h-3zM52 2h3v3h-3zM31 8h2v2h-2z'/>
+          <path fill='#ffd84d' d='M31 2h2v1h-2zM22 4h1v1h-1zM31 4h1v4h-1zM41 4h1v1h-1zM24 7h1v4h-1zM24 11h16v1h-16z'/>
+          <path fill='#e9a13b' d='M31 3h2v1h-2zM30 4h1v2h-1zM32 4h2v2h-2zM23 6h1v3h-1zM29 6h2v2h-2zM32 6h3v2h-3zM40 6h1v1h-1zM39 7h2v1h-2zM25 8h1v1h-1zM28 8h3v2h-3zM33 8h3v2h-3zM38 8h3v1h-3zM25 9h2v1h-2zM37 9h3v1h-3zM25 10h15v1h-15z'/>
+          <path fill='#5d3391' d='M13 4h2v1h-2zM49 4h2v1h-2zM15 5h2v1h-2zM47 5h2v1h-2zM17 6h1v1h-1zM46 6h1v1h-1zM18 7h1v1h-1zM45 7h1v1h-1zM19 8h1v1h-1zM44 8h1v1h-1zM20 9h1v2h-1zM43 9h1v2h-1zM21 11h1v1h-1zM42 11h1v1h-1zM22 12h1v1h-1zM41 12h1v1h-1zM31 14h1v7h-1zM39 14h2v1h-2zM22 15h2v2h-2zM40 15h3v1h-3zM40 16h5v1h-5zM7 17h1v1h-1zM40 17h3v1h-3zM44 17h2v1h-2zM56 17h1v1h-1zM5 18h2v1h-2zM45 18h2v1h-2zM57 18h2v1h-2zM4 19h5v1h-5zM10 19h1v1h-1zM46 19h2v1h-2zM53 19h1v1h-1zM55 19h5v1h-5zM4 20h6v1h-6zM11 20h1v1h-1zM45 20h3v1h-3zM52 20h1v1h-1zM54 20h6v1h-6zM3 21h3v2h-3zM8 21h3v1h-3zM45 21h4v1h-4zM53 21h3v1h-3zM58 21h3v2h-3zM9 22h3v1h-3zM17 22h2v2h-2zM47 22h2v1h-2zM52 22h3v1h-3zM2 23h3v2h-3zM10 23h1v1h-1zM48 23h2v2h-2zM53 23h1v1h-1zM59 23h3v2h-3zM1 25h3v1h-3zM48 25h3v2h-3zM60 25h3v1h-3zM11 26h1v1h-1zM49 27h2v1h-2zM11 28h1v4h-1zM48 28h3v4h-3zM3 31h7v2h-7zM54 31h7v2h-7zM11 32h2v1h-2zM47 32h4v1h-4zM2 33h3v2h-3zM12 33h1v1h-1zM47 33h3v1h-3zM59 33h3v2h-3zM12 34h2v1h-2zM46 34h4v1h-4zM2 35h2v1h-2zM13 35h1v1h-1zM46 35h3v1h-3zM60 35h2v1h-2zM1 36h3v2h-3zM13 36h2v1h-2zM45 36h4v1h-4zM60 36h3v2h-3zM14 37h2v1h-2zM44 37h4v1h-4zM0 38h3v2h-3zM14 38h3v1h-3zM43 38h5v1h-5zM61 38h3v2h-3zM15 39h4v1h-4zM41 39h6v1h-6zM11 40h3v1h-3zM16 40h5v1h-5zM39 40h7v1h-7zM50 40h3v1h-3zM9 41h3v1h-3zM17 41h6v1h-6zM37 41h8v1h-8zM52 41h3v1h-3zM7 42h4v1h-4zM19 42h24v1h-24zM53 42h4v1h-4zM7 43h3v1h-3zM21 43h20v1h-20zM54 43h3v1h-3zM7 44h2v1h-2zM23 44h16v1h-16zM55 44h2v1h-2zM6 45h3v3h-3zM26 45h10v1h-10zM55 45h3v3h-3zM6 48h2v1h-2zM56 48h2v1h-2zM5 49h3v2h-3zM56 49h3v2h-3z'/>
+          <path fill='#a8661a' d='M24 12h16v1h-16z'/>
+          <path fill='#a273d6' d='M21 14h1v1h-1zM25 14h4v1h-4zM20 16h2v1h-2zM6 17h1v1h-1zM19 17h1v1h-1zM57 17h1v1h-1zM7 18h2v1h-2zM17 18h1v1h-1zM55 18h2v1h-2zM9 19h1v1h-1zM16 19h1v1h-1zM54 19h1v1h-1zM10 20h1v1h-1zM53 20h1v1h-1zM11 21h1v1h-1zM15 21h1v1h-1zM52 21h1v1h-1zM13 22h2v1h-2zM12 23h3v2h-3zM4 30h6v1h-6zM54 30h6v1h-6zM11 39h2v1h-2zM51 39h2v1h-2zM9 40h2v1h-2zM53 40h2v1h-2zM8 41h1v1h-1zM55 41h1v1h-1z'/>
+          <path fill='#d0a9f5' d='M22 14h3v1h-3zM20 15h2v1h-2zM18 16h2v1h-2zM17 17h2v1h-2zM16 18h1v1h-1zM15 19h1v1h-1zM14 20h2v1h-2zM13 21h2v1h-2z'/>
+          <path fill='#7d4fb0' d='M29 14h2v1h-2zM33 14h6v1h-6zM24 15h7v2h-7zM33 15h7v3h-7zM20 17h11v1h-11zM43 17h1v1h-1zM18 18h13v1h-13zM33 18h12v1h-12zM17 19h14v1h-14zM33 19h13v1h-13zM16 20h15v1h-15zM33 20h12v1h-12zM16 21h29v1h-29zM15 22h2v2h-2zM19 22h28v1h-28zM19 23h29v1h-29zM15 24h33v1h-33zM12 25h36v2h-36zM11 27h38v1h-38zM12 28h36v4h-36zM13 32h34v2h-34zM14 34h32v2h-32zM15 36h30v1h-30zM16 37h28v1h-28zM17 38h26v1h-26zM19 39h22v1h-22zM21 40h18v1h-18zM23 41h14v1h-14z'/>
+          <path fill='#43216b' d='M32 14h1v7h-1zM41 14h2v1h-2zM43 15h1v1h-1zM45 16h1v1h-1zM46 17h1v1h-1zM47 18h1v1h-1zM48 19h1v1h-1zM48 20h2v1h-2zM49 21h2v2h-2zM50 23h2v2h-2zM51 25h1v1h-1zM51 26h2v7h-2zM11 33h1v1h-1zM50 33h3v1h-3zM50 34h2v1h-2zM12 35h1v2h-1zM49 35h3v2h-3zM13 37h1v2h-1zM48 37h3v2h-3zM14 39h1v1h-1zM47 39h3v1h-3zM15 40h1v1h-1zM46 40h3v1h-3zM16 41h1v1h-1zM45 41h3v1h-3zM17 42h2v1h-2zM43 42h4v1h-4zM18 43h3v1h-3zM41 43h5v1h-5zM20 44h3v1h-3zM39 44h5v1h-5zM21 45h5v1h-5zM36 45h7v1h-7zM24 46h16v1h-16zM27 47h10v1h-10z'/>
+        </g>
+        <g class='bug-eyes'>
+          <path fill='#2a1247' d='M18 19h11v2h-11zM35 19h11v2h-11zM21 21h8v1h-8zM35 21h8v1h-8zM18 22h3v1h-3zM23 22h6v1h-6zM35 22h6v1h-6zM43 22h3v1h-3zM18 23h1v8h-1zM21 23h2v1h-2zM26 23h3v1h-3zM35 23h3v1h-3zM41 23h2v1h-2zM45 23h1v8h-1zM23 24h3v1h-3zM28 24h1v1h-1zM35 24h1v1h-1zM38 24h3v1h-3zM26 25h2v1h-2zM36 25h2v1h-2zM28 26h1v5h-1zM35 26h1v5h-1zM18 31h2v1h-2zM27 31h2v1h-2zM35 31h2v1h-2zM44 31h2v1h-2zM19 32h9v1h-9zM36 32h9v1h-9z'/>
+          <path fill='#5d3391' d='M18 21h3v1h-3zM43 21h3v1h-3zM21 22h2v1h-2zM41 22h2v1h-2zM23 23h3v1h-3zM38 23h3v1h-3zM26 24h2v1h-2zM36 24h2v1h-2zM28 25h1v1h-1zM35 25h1v1h-1z'/>
+          <path fill='#ffffff' d='M19 23h2v1h-2zM43 23h2v1h-2zM19 24h4v1h-4zM41 24h2v1h-2zM19 25h7v1h-7zM38 25h5v1h-5zM19 26h1v5h-1zM24 26h2v4h-2zM36 26h1v5h-1zM41 26h2v4h-2z'/>
+          <path fill='#cfc4ea' d='M43 24h2v6h-2zM26 26h2v4h-2zM24 30h4v1h-4zM41 30h4v1h-4zM20 31h7v1h-7zM37 31h7v1h-7z'/>
+          <path fill='#ff5a63' d='M20 26h2v2h-2zM37 26h2v2h-2z'/>
+          <path fill='#1a0b2e' d='M22 26h2v2h-2zM39 26h2v2h-2zM20 28h4v3h-4zM37 28h4v3h-4z'/>
+        </g>
+        <g class='bug-shut'>
+          <path fill='#2a1247' d='M22 34h20v1h-20zM20 35h24v1h-24zM20 36h1v5h-1zM43 36h1v5h-1zM20 41h24v1h-24zM22 42h20v1h-20z'/>
+          <path fill='#1a0b2e' d='M21 36h1v2h-1zM25 36h1v2h-1zM29 36h1v2h-1zM33 36h1v2h-1zM37 36h1v2h-1zM41 36h2v2h-2zM21 38h2v1h-2zM24 38h1v1h-1zM26 38h1v1h-1zM28 38h1v1h-1zM30 38h1v1h-1zM32 38h1v1h-1zM34 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM42 38h1v1h-1zM21 39h3v2h-3zM27 39h1v2h-1zM31 39h1v2h-1zM35 39h1v2h-1zM39 39h1v2h-1z'/>
+          <path fill='#fff3e0' d='M22 36h3v2h-3zM26 36h3v2h-3zM30 36h3v2h-3zM34 36h3v2h-3zM38 36h3v2h-3zM23 38h1v1h-1zM25 38h1v1h-1zM27 38h1v1h-1zM29 38h1v1h-1zM31 38h1v1h-1zM33 38h1v1h-1zM35 38h1v1h-1zM37 38h1v1h-1zM39 38h1v1h-1zM41 38h1v1h-1zM24 39h3v2h-3zM28 39h3v2h-3zM32 39h3v2h-3zM36 39h3v2h-3zM40 39h3v2h-3z'/>
+        </g>
+        <g class='bug-open'>
+          <path fill='#2a1247' d='M22 33h20v1h-20zM20 34h24v1h-24zM20 35h1v10h-1zM43 35h1v10h-1zM20 45h3v1h-3zM41 45h3v1h-3zM22 46h20v1h-20z'/>
+          <path fill='#1a0b2e' d='M21 35h1v2h-1zM25 35h1v2h-1zM29 35h1v2h-1zM33 35h1v2h-1zM37 35h1v2h-1zM41 35h2v2h-2zM21 37h2v1h-2zM24 37h3v1h-3zM28 37h3v1h-3zM32 37h3v1h-3zM36 37h3v1h-3zM40 37h3v1h-3zM21 38h22v3h-22zM21 41h5v3h-5zM38 41h5v4h-5zM21 44h3v1h-3zM23 45h1v1h-1zM38 45h3v1h-3z'/>
+          <path fill='#fff3e0' d='M22 35h3v2h-3zM26 35h3v2h-3zM30 35h3v2h-3zM34 35h3v2h-3zM38 35h3v2h-3zM23 37h1v1h-1zM27 37h1v1h-1zM31 37h1v1h-1zM35 37h1v1h-1zM39 37h1v1h-1zM24 44h2v2h-2zM29 44h2v2h-2zM34 44h2v2h-2z'/>
+          <path fill='#b02a3a' d='M26 41h2v2h-2zM35 41h3v2h-3zM26 43h12v1h-12zM26 44h3v2h-3zM31 44h3v2h-3zM36 44h2v2h-2z'/>
+          <path fill='#ff5a63' d='M28 41h7v2h-7z'/>
+        </g>
+      </svg>
+    </div>
+    <div class='in-hp'>erywim<span><i></i></span></div>
+    <b class='in-dmg'>-86</b>
+    <svg class='in-mug' viewBox='0 0 10 10' shape-rendering='crispEdges'><use href='#pix-buff-coffee'/></svg>
+    <span class='in-buff'>{coffee}</span>
+    <div class='in-menu'><i>▶</i><span>写代码</span><span>喝咖啡</span><span>逃跑</span></div>
+    <div class='in-crit'><b><i>9</i><i>9</i><i>9</i><i>9</i></b><span>会心一击！</span></div>
+    <p class='in-say say-1'><span>网站刚要开张，标题却坏了……</span></p>
+    <p class='in-say say-2'><span>野生的 BUG 魔王出现了！</span></p>
+    <p class='in-say say-3'><span>打倒了 BUG！获得经验 {exp}、金币 {gold}</span></p>
+  </div>
+  <div class='in-fx'></div>
+  <div class='in-blinds'><i></i><i></i></div>
+  <span class='in-skip'>点一下跳过 ▶▶</span>
+
+  <script is:inline>
+    // 首绘前执行，避免先闪一下成品首页。这里只负责量位置、生成碎块和收尾，动作和时间点都在下方样式里。
+    ;(function () {
+      var root = document.documentElement
+      var stage = document.querySelector('.intro-stage')
+      var play = false
+      var today = new Date().toDateString()
+      try {
+        play =
+          !location.hash &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          localStorage.getItem('erywim-intro') !== today
+        if (play) localStorage.setItem('erywim-intro', today)
+      } catch (e) {}
+      if (!play) return stage.remove()
+
+      var ENTER = 8.5 // 战斗结束、首页开始展开的时刻（秒）
+      var BOOM = 6.9 // BUG 炸开
+      var screen = document.querySelector('.title-screen')
+      var title = screen.querySelector('.game-title')
+      var zone = screen.querySelector('.title-sprite-zone')
+      var fish = zone.querySelector('.fish')
+      var bug = stage.querySelector('.in-bug')
+      var fx = stage.querySelector('.in-fx')
+      var hudGold = document.querySelector('.hud-bar [data-stat=gold]')
+      var hudLevel = document.querySelector('.hud-bar [data-stat=level]')
+      var titleHtml = title.innerHTML
+      var goldText = ''
+      var skipped = false
+
+      // —— 标题拆成单字，第 3、5、10、11 个被 BUG 吃掉 ——
+      var chars = []
+      title.querySelectorAll('.r, .g').forEach(function (el) {
+        var words = el.textContent.split(/( )/)
+        el.textContent = ''
+        words.forEach(function (w) {
+          if (!w.trim()) return el.append(w)
+          var word = document.createElement('span')
+          word.className = 'in-word'
+          w.split('').forEach(function (c) {
+            var ch = document.createElement('span')
+            var glyph = document.createElement('i')
+            var bite = [2, 4, 9, 10].indexOf(chars.length)
+            ch.className = bite < 0 ? 'in-ch' : 'in-ch bad'
+            glyph.textContent = c
+            ch.append(glyph)
+            ch.style.setProperty('--bite', (0.5 + bite * 0.14).toFixed(2) + 's')
+            ch.style.setProperty('--form', (BOOM + 0.5 + chars.length * 0.035).toFixed(3) + 's')
+            word.append(ch)
+            chars.push(ch)
+          })
+          el.append(word)
+        })
+      })
+
+      // —— 镜头与舞台尺寸：倍数取 1/3 的整数倍，像素画（每格 3px）才不会糊；--u = 一格像素的边长 ——
+      var home = screen.parentNode.getBoundingClientRect()
+      var vw = root.clientWidth
+      var vh = innerHeight
+      var top = title.offsetTop
+      var bottom = zone.offsetTop + zone.offsetHeight
+      var titleW = (chars.length + 1) * 1.06 * parseFloat(getComputedStyle(title).fontSize)
+      var s = Math.max(1, Math.floor(Math.min(3, (vw * 0.76) / titleW, (vh * 0.62) / (bottom - top)) * 3) / 3)
+      var u = 3 * s
+      var W = vw
+      var H = Math.min(vh, vw * 1.6)
+      var camX = Math.round(vw / 2 - (screen.offsetWidth / 2) * s)
+      var camY = Math.round(vh / 2 - ((top + bottom) / 2) * s)
+      var hudAt = [hudGold, hudLevel].map(function (el) {
+        var r = (el.offsetWidth ? el : hudGold).getBoundingClientRect()
+        return [r.left + r.width / 2, r.top + r.height / 2]
+      })
+      function px(el, name, v) {
+        el.style.setProperty(name, Math.round(v) + 'px')
+      }
+      px(root, '--u', u)
+      // BUG 比金鱼大一圈（窄屏放不下就同样大），同样对齐整数像素
+      var bu = Math.round((u * 4) / 3)
+      if (64 * bu > vw * 0.7) bu = u
+      px(root, '--bu', bu)
+      px(root, '--in-h', H)
+      px(root, '--in-x', camX - home.left)
+      px(root, '--in-y', camY - home.top)
+      root.style.setProperty('--in-s', s)
+      root.style.setProperty('--in-enter', ENTER + 's')
+      root.classList.add('home-intro')
+
+      // —— 战斗站位 ——
+      var boxTop = (vh - H) / 2
+      var fishX = W * 0.075
+      var fishY = boxTop + H * 0.76 - 30 * u
+      var bugX = bug.offsetLeft
+      var bugY = boxTop + bug.offsetTop
+      var bugCX = bugX + 32 * bu
+      var bugCY = bugY + 28 * bu
+      px(root, '--bug-x', bugCX)
+      px(root, '--bug-y', bugCY)
+      // 躲在暗处时缩小到 3/4，嘴悬在标题上方；扑咬时冲到金鱼跟前
+      var titleY = camY + top * s
+      var lurk = Math.max(titleY - u - bugY - 47.5 * bu, 4 - bugY - 27 * bu)
+      px(bug, '--lurk', lurk)
+      px(bug, '--lx', Math.min(vw - 32 * bu, fishX + 50 * u + 24 * bu) - bugCX)
+      px(bug, '--ly', (fishY + 8 * u - bugCY) * 0.85)
+      px(zone, '--fx', (fishX - camX) / s - zone.offsetLeft - zone.clientLeft - fish.offsetLeft)
+      px(zone, '--fy', (fishY - camY) / s - zone.offsetTop - zone.clientTop - fish.offsetTop)
+
+      function add(cls, html, vars) {
+        var el = document.createElement('i')
+        el.className = cls
+        el.innerHTML = html
+        for (var k in vars) {
+          if (typeof vars[k] === 'number') px(el, k, vars[k])
+          else el.style.setProperty(k, vars[k])
+        }
+        fx.append(el)
+        return el
+      }
+      function rand(a, b) {
+        return a + Math.random() * (b - a)
+      }
+
+      // —— 代码弹：敲一下冒一个，围在显示器上方，回车后射向 BUG ——
+      var gunX = fishX + 44 * u
+      var gunY = fishY + 6 * u
+      '{ } ; < / >'.split(' ').forEach(function (c, i) {
+        var a = Math.PI * (0.4 - i * 0.1)
+        add('in-code', c === '<' ? '&lt;' : c, {
+          '--x0': gunX,
+          '--y0': gunY,
+          '--x1': gunX + Math.cos(a) * 22 * u,
+          '--y1': gunY - Math.sin(a) * 20 * u,
+          '--x2': bugCX,
+          '--y2': bugCY,
+          '--d': (5.4 + i * 0.1).toFixed(2) + 's'
+        })
+      })
+
+      // —— 光束：沿折线铺方块，全部对齐到像素格 ——
+      var pts = [[0, 0], [0.54, 0.4], [0.44, 0.62], [1, 1]]
+      var d = ''
+      for (var n = 0; n < 3; n++) {
+        for (var k = 0; k < 1; k += 0.03) {
+          var bx = pts[n][0] + (pts[n + 1][0] - pts[n][0]) * k
+          var by = pts[n][1] + (pts[n + 1][1] - pts[n][1]) * k
+          d +=
+            'M' + Math.round((gunX + (bugCX - gunX) * bx) / u) + ' ' +
+            Math.round((gunY + (bugCY - gunY) * by) / u) + 'h2v2h-2z'
+        }
+      }
+      add('in-beam', '<svg viewBox="0 0 ' + vw / u + ' ' + vh / u + '" shape-rendering="crispEdges">' +
+        '<path d="' + d + '" stroke="#5fd0ef" stroke-width="3" fill="#5fd0ef"/><path d="' + d + '" stroke="#fff" fill="#fff"/></svg>', {})
+
+      // —— BUG 炸成方块，再聚成标题 ——
+      var shell = ['#7d4fb0', '#a273d6', '#5d3391', '#d0a9f5', '#e9a13b', '#7d4fb0', '#43216b']
+      var bits = []
+      chars.forEach(function (ch, i) {
+        for (var j = 0; j < 7; j++) {
+          var x = rand(10, 52)
+          var y = rand(8, 44)
+          bits.push({
+            ch: ch,
+            el: add('in-bit', '', {
+              '--x0': bugX + x * bu,
+              '--y0': bugY + y * bu,
+              '--x1': bugCX + (x - 31) * bu * rand(1.4, 2.4),
+              '--y1': bugCY + (y - 26) * bu * rand(1.4, 2.4),
+              '--c': shell[(i + j) % 7],
+              '--to': ch.closest('.r') ? 'var(--red)' : 'var(--gold)',
+              '--t': (0.5 + i * 0.035).toFixed(3) + 's'
+            })
+          })
+        }
+      })
+
+      // —— 战利品：5 枚金币 + 3 颗经验星，先落在金鱼两侧，再飞进顶栏 ——
+      for (var c = 0; c < 8; c++) {
+        var coin = c < 5
+        add(
+          coin ? 'in-loot coin' : 'in-loot',
+          '<svg viewBox="0 0 ' + (coin ? '6 6' : '5 5') + '" shape-rendering="crispEdges"><use href="#pixel-' + (coin ? 'coin' : 'star') + '"/></svg>',
+          {
+            '--x0': bugCX,
+            '--y0': bugCY,
+            '--x1': vw / 2 + (coin ? 34 + (c % 3) * 8 : -46 + (c - 5) * 8) * u * Math.min(1, vw / (u * 130)),
+            '--y1': vh / 2 + (coin ? 16 - (c % 2) * 9 : 16 - (c % 2) * 9) * u,
+            '--x2': hudAt[coin ? 0 : 1][0],
+            '--y2': hudAt[coin ? 0 : 1][1],
+            '--d': (ENTER + 0.3 + c * 0.05).toFixed(2) + 's'
+          }
+        )
+      }
+
+      // 被吃的字飞向 BUG 的嘴、方块飞向每个字：依赖标题字体，字体到位后再量一次
+      function aim() {
+        chars.forEach(function (ch) {
+          px(ch, '--mx', (bugCX - camX) / s - ch.offsetLeft - ch.offsetWidth / 2)
+          px(ch, '--my', (bugY + lurk + 42 * bu - camY) / s - ch.offsetTop - ch.offsetHeight / 2)
+        })
+        bits.forEach(function (b, i) {
+          px(b.el, '--x2', camX + (b.ch.offsetLeft + b.ch.offsetWidth * (0.2 + ((i * 3) % 7) * 0.09)) * s)
+          px(b.el, '--y2', camY + (b.ch.offsetTop + b.ch.offsetHeight * (0.2 + (i % 7) * 0.09)) * s)
+        })
+      }
+      aim()
+      if (document.fonts) document.fonts.load("20px 'Press Start 2P'").then(aim)
+
+      // 金币每到一枚，顶栏数字涨一截；最后一枚恢复成真实数值
+      var got = 0
+      stage.addEventListener('animationstart', function (e) {
+        if (e.animationName !== 'intro-loot-go' || goldText) return
+        goldText = hudGold.textContent
+        hudGold.textContent = goldText.replace(/\d/g, '0')
+      })
+      stage.addEventListener('animationend', function (e) {
+        if (e.animationName !== 'intro-loot-go' || !e.target.classList.contains('coin')) return
+        var real = goldText.replace(/\D/g, '')
+        var now = String(Math.round((real * ++got) / 5))
+        hudGold.textContent = goldText.replace(/\d+/, now.padStart(real.length, '0'))
+      })
+
+      function anims() {
+        return document.getAnimations().filter(function (a) {
+          return (a.animationName || '').indexOf('intro-') === 0
+        })
+      }
+      function end() {
+        if (goldText) hudGold.textContent = goldText
+        title.innerHTML = titleHtml
+        root.classList.remove('home-intro')
+        stage.remove()
+      }
+      // 点击 / 按键 / 滚动 = 跳过：直接切到「首页展开」那一下，稍快播完
+      function skip() {
+        skipped = true
+        anims().forEach(function (a) {
+          a.currentTime = Math.max(a.currentTime, ENTER * 1000)
+          a.updatePlaybackRate(1.6)
+        })
+      }
+      ;['click', 'keydown', 'wheel', 'touchmove'].forEach(function (type) {
+        addEventListener(type, skip, { once: true, passive: true })
+      })
+      document.addEventListener('DOMContentLoaded', function () {
+        if (skipped) return end()
+        Promise.all(
+          anims().map(function (a) {
+            return a.finished
+          })
+        ).then(end, end)
+      })
+    })()
+  </script>
+</div>
+
+<style is:global>
+  /* 动作名统一以 intro- 开头，脚本靠它判断何时播完。首页内容的隐藏状态只写在动画起始帧里：
+     动画没跑起来时页面照常可见 */
+  .intro-stage {
+    display: none;
+  }
+  .home-intro .intro-stage {
+    display: contents;
+  }
+  .home-intro .wrap,
+  .home-intro #ticker {
+    pointer-events: none;
+  }
+
+  /* ========== 舞台 ========== */
+  .in-back i,
+  .in-rays,
+  .in-box,
+  .in-fx,
+  .in-blinds i {
+    position: fixed;
+  }
+  .in-back i {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 50.2%;
+    background: linear-gradient(#14132c 0 58%, #1a1838 58% 70%, #201e45 70% 82%, #272552 82%) top / 100% 200%;
+    animation: intro-lift 0.55s cubic-bezier(0.7, 0, 0.3, 1) calc(var(--in-enter) + 0.18s) both;
+  }
+  .in-back i + i {
+    top: auto;
+    bottom: 0;
+    background-position: bottom;
+    --away: 101%;
+  }
+  @keyframes intro-lift {
+    to {
+      transform: translateY(var(--away, -101%));
+    }
+  }
+  .in-box {
+    z-index: 2;
+    left: 0;
+    right: 0;
+    top: calc(50% - var(--in-h) / 2);
+    height: var(--in-h);
+    font-size: clamp(16px, calc(var(--u) * 7 - 6px), 48px);
+    line-height: 1.6;
+    color: #fff8ec;
+  }
+  .in-fx {
+    z-index: 3;
+    inset: 0;
+  }
+  .in-skip {
+    position: fixed;
+    z-index: 4;
+    top: 16px;
+    right: 20px;
+    font-size: 14px;
+    color: #a9a3cb;
+    animation: intro-show 0.3s steps(1) var(--in-enter) reverse both;
+  }
+
+  /* ========== 标题：完好 → 被吃掉 → 变灰 → 夺回 ========== */
+  .in-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .in-ch {
+    position: relative;
+    display: inline-block;
+    transform-origin: 50% 100%;
+    animation:
+      intro-grey calc(var(--form) - 1.05s) 1.05s,
+      intro-hide calc(var(--form) - 2.15s) 2.15s,
+      intro-land 0.22s steps(1) var(--form);
+  }
+  .in-ch i {
+    display: inline-block;
+    font-style: normal;
+  }
+  .in-ch.bad i {
+    animation:
+      intro-eaten 0.36s cubic-bezier(0.5, 0, 0.9, 0.5) var(--bite) forwards,
+      intro-back 1ms var(--form) forwards;
+  }
+  .in-ch.bad::after {
+    content: '?';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    color: #6d6790;
+    animation: intro-hold calc(1.95s - var(--bite)) steps(1) calc(var(--bite) + 0.2s);
+  }
+  @keyframes intro-grey {
+    0%,
+    1.6% {
+      color: #6d6790;
+    }
+    0.8%,
+    2.4% {
+      color: inherit;
+    }
+    3%,
+    100% {
+      color: #6d6790;
+    }
+  }
+  @keyframes intro-eaten {
+    15% {
+      transform: translate(0, 5px) rotate(-14deg);
+    }
+    100% {
+      transform: translate(var(--mx), var(--my)) scale(0.35) rotate(120deg);
+      opacity: 0;
+    }
+  }
+  @keyframes intro-back {
+    from,
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes intro-land {
+    0% {
+      scale: 1.15 0.7;
+    }
+    40% {
+      scale: 0.95 1.14;
+    }
+    75%,
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes intro-hide {
+    from,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-hold {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes intro-show {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ========== 金鱼 ========== */
+  .home-intro .title-sprite-zone {
+    animation:
+      intro-fight 4.8s steps(1) 2.15s,
+      intro-return 0.6s cubic-bezier(0.5, 0, 0.15, 1) 6.95s,
+      intro-frame 0.3s linear calc(var(--in-enter) + 0.1s) both;
+  }
+  @keyframes intro-fight {
+    from,
+    to {
+      translate: var(--fx) var(--fy);
+    }
+  }
+  @keyframes intro-return {
+    from {
+      translate: var(--fx) var(--fy);
+    }
+  }
+  @keyframes intro-frame {
+    from {
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: 3px 3px 0 transparent;
+    }
+  }
+  .home-intro .title-sprite-zone .fish {
+    animation:
+      bob 2.6s steps(4) infinite,
+      intro-knock 0.45s 3.58s,
+      intro-hop 0.36s steps(6) 5s;
+  }
+  @keyframes intro-knock {
+    0% {
+      transform: none;
+    }
+    16% {
+      transform: translate(-18px, -6px);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes intro-hop {
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+  .home-intro .title-screen .fish-body {
+    animation:
+      intro-nod 0.15s steps(1) 0s 3,
+      intro-slump 1.32s steps(1) 3.7s,
+      intro-nod 0.1s steps(1) 5.4s 6,
+      intro-slam 0.46s steps(1) 6.02s;
+  }
+  @keyframes intro-nod {
+    0% {
+      transform: translateY(1px);
+    }
+    50%,
+    100% {
+      transform: none;
+    }
+  }
+  /* 趴下：身体沉到桌沿后面 */
+  @keyframes intro-slump {
+    0% {
+      transform: translateY(2px);
+    }
+    6% {
+      transform: translateY(6px);
+    }
+    12%,
+    100% {
+      transform: translateY(5px);
+    }
+  }
+  @keyframes intro-slam {
+    0% {
+      transform: translateY(-1px);
+    }
+    18% {
+      transform: translateY(-3px);
+    }
+    48% {
+      transform: translateY(2px);
+    }
+    88%,
+    100% {
+      transform: none;
+    }
+  }
+  .home-intro .title-screen .eye {
+    animation:
+      blink 3.8s 5s infinite,
+      intro-hide 1.44s 3.58s;
+  }
+  .home-intro .title-screen .lid {
+    animation:
+      lidk 3.8s 5s infinite,
+      intro-hide 3.58s,
+      intro-hold 1.44s 3.58s;
+  }
+  .home-intro .title-screen .fish-screen path {
+    animation: intro-screen 0.18s steps(1) 6.22s;
+  }
+  @keyframes intro-screen {
+    from,
+    to {
+      fill: #fff;
+    }
+  }
+
+  /* ========== BUG 魔王 ========== */
+  .in-bug {
+    position: absolute;
+    top: 7%;
+    right: 6%;
+    width: calc(var(--bu) * 64);
+    height: calc(var(--bu) * 52);
+    transform-origin: 50% 100%;
+    animation:
+      intro-lurk 2.15s,
+      intro-enter 0.42s 2.15s,
+      intro-lunge 0.62s 3.36s,
+      intro-hurt 0.58s steps(1) 6.32s,
+      intro-hide 1ms 6.9s forwards;
+  }
+  @keyframes intro-lurk {
+    from,
+    to {
+      transform: translateY(var(--lurk)) scale(0.75);
+    }
+  }
+  @keyframes intro-enter {
+    0% {
+      transform: translateY(-14%) scale(0.86);
+      animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+    }
+    55% {
+      transform: scale(1.12, 0.86);
+      animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  /* 后撤蓄力 → 扑咬 → 退回 */
+  @keyframes intro-lunge {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
+    }
+    28% {
+      transform: translate(6%, -5%) scale(0.95, 1.06);
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+    }
+    40% {
+      transform: translate(var(--lx), var(--ly)) scale(1.14);
+      animation-timing-function: linear;
+    }
+    50% {
+      transform: translate(var(--lx), var(--ly)) scale(1.2, 1.06);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes intro-hurt {
+    0% {
+      transform: translate(5%, -4%);
+      filter: brightness(0) invert(1);
+    }
+    22% {
+      transform: translate(8%, -5%);
+      filter: none;
+    }
+    40% {
+      transform: translate(3%, -2%);
+    }
+    55% {
+      transform: translate(7%, -4%);
+    }
+    70% {
+      transform: translate(3%, -3%);
+    }
+    84%,
+    100% {
+      transform: translate(5%, -3%) scale(1.06);
+      filter: brightness(0) invert(1);
+    }
+  }
+  .in-bug svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: intro-idle 0.7s steps(1) 2.6s 6;
+  }
+  @keyframes intro-idle {
+    50%,
+    100% {
+      translate: 0 var(--u);
+    }
+  }
+  .bug-body {
+    animation: intro-show 2.15s steps(1) backwards;
+  }
+  .bug-eyes {
+    transform-origin: 50% 27px;
+    animation: intro-peek 0.25s steps(3) 0.25s backwards;
+  }
+  @keyframes intro-peek {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .bug-shut {
+    animation:
+      intro-show 0.45s steps(1) backwards,
+      intro-chomp 0.14s steps(1) 0.5s 6,
+      intro-hide 0.5s 3.4s,
+      intro-hide 0.6s 6.32s;
+  }
+  .bug-open {
+    opacity: 0;
+    animation:
+      intro-chomp 0.14s steps(1) 0.43s 6,
+      intro-hold 0.5s 3.4s,
+      intro-hold 0.6s 6.32s;
+  }
+  @keyframes intro-chomp {
+    0% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ========== 对话框 / 血条 / 菜单 ========== */
+  .in-say,
+  .in-menu,
+  .in-hp {
+    position: absolute;
+    left: 7.5%;
+    border: 2px solid #3b3a54;
+    box-shadow: 5px 5px 0 #0b0a1c;
+  }
+  .in-say {
+    right: 7.5%;
+    bottom: 5%;
+    padding: 0.5em 0.9em;
+    background: #fff8ec;
+    color: #3b3a54;
+    opacity: 0;
+  }
+  .in-say span {
+    display: inline-block;
+    animation: intro-type 0.4s steps(14) var(--at) backwards;
+  }
+  .say-1 {
+    --at: 0.75s;
+    animation: intro-hold 1.35s 0.7s;
+  }
+  .say-2 {
+    --at: 2.45s;
+    animation: intro-hold 1s 2.4s;
+  }
+  .say-3 {
+    --at: 7.2s;
+    animation: intro-hold calc(var(--in-enter) - 7.1s) 7.15s;
+  }
+  .in-menu {
+    bottom: 4%;
+    padding: 0.25em 1em 0.25em 2em;
+    background: #26254a;
+    border-color: #fff8ec;
+    font-size: 0.85em;
+    line-height: 1.4;
+    opacity: 0;
+    animation: intro-hold 0.95s 3.95s;
+  }
+  .in-menu span {
+    display: block;
+  }
+  .in-menu span:nth-of-type(2) {
+    animation: intro-pick 0.5s steps(1) 4.35s forwards;
+  }
+  .in-menu i {
+    position: absolute;
+    left: 0.7em;
+    font-style: normal;
+    color: #f2c56b;
+    animation: intro-cursor 0.01s steps(1) 4.35s forwards;
+  }
+  @keyframes intro-cursor {
+    to {
+      transform: translateY(1.4em);
+    }
+  }
+  @keyframes intro-pick {
+    0%,
+    66%,
+    100% {
+      color: #f2c56b;
+      opacity: 1;
+    }
+    44%,
+    82% {
+      opacity: 0.2;
+    }
+  }
+  .in-hp {
+    bottom: calc(24% + var(--u) * 33);
+    width: calc(var(--u) * 46);
+    padding: calc(var(--u) * 1) calc(var(--u) * 2) calc(var(--u) * 2);
+    background: #26254a;
+    border-color: #fff8ec;
+    font-size: 0.75em;
+    line-height: 1.4;
+    opacity: 0;
+    animation:
+      intro-hold 4.5s 2.4s,
+      intro-slide 0.3s cubic-bezier(0.16, 1, 0.3, 1) 2.4s;
+  }
+  @keyframes intro-slide {
+    from {
+      transform: translateX(-60%);
+    }
+  }
+  .in-hp span {
+    display: block;
+    height: calc(var(--u) * 2);
+    background: #3b3a54;
+  }
+  .in-hp i {
+    display: block;
+    height: 100%;
+    background: #5ad68a;
+    transform-origin: 0 0;
+    animation:
+      intro-drain 0.35s steps(8) 3.62s,
+      intro-low 1.15s 3.97s,
+      intro-heal 0.3s steps(6) 5.1s;
+  }
+  @keyframes intro-drain {
+    to {
+      transform: scaleX(0.14);
+      background: #ff5a63;
+    }
+  }
+  @keyframes intro-low {
+    from,
+    to {
+      transform: scaleX(0.14);
+      background: #ff5a63;
+    }
+  }
+  @keyframes intro-heal {
+    from {
+      transform: scaleX(0.14);
+      background: #f2c56b;
+    }
+  }
+  .in-dmg,
+  .in-buff,
+  .in-mug {
+    position: absolute;
+    left: calc(7.5% + var(--u) * 53);
+    bottom: calc(24% + var(--u) * 8);
+    opacity: 0;
+  }
+  .in-dmg {
+    font: 400 calc(var(--u) * 7) / 1 var(--ps2);
+    color: #ff5a63;
+    text-shadow: var(--u) var(--u) 0 #0b0a1c;
+    animation: intro-pop 0.7s 3.6s;
+  }
+  .in-buff {
+    white-space: nowrap;
+    color: #f2c56b;
+    text-shadow: 2px 2px 0 #0b0a1c;
+    animation: intro-pop 0.85s 5s;
+  }
+  @keyframes intro-pop {
+    0% {
+      opacity: 1;
+      transform: translateY(40%) scale(0.5);
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    22% {
+      transform: translateY(-50%) scale(1.15);
+    }
+    34% {
+      transform: translateY(-40%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(-75%);
+    }
+  }
+  .in-mug {
+    left: calc(7.5% + var(--u) * 31);
+    bottom: calc(24% + var(--u) * 7);
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+    overflow: visible;
+    /* 米色描边，深色背景上才看得清 */
+    filter: drop-shadow(var(--u) 0 #fff8ec) drop-shadow(calc(var(--u) * -1) 0 #fff8ec)
+      drop-shadow(0 var(--u) #fff8ec) drop-shadow(0 calc(var(--u) * -1) #fff8ec);
+    transform-origin: 20% 40%;
+    animation: intro-mug 0.6s 4.5s;
+  }
+  @keyframes intro-mug {
+    0% {
+      opacity: 1;
+      transform: translateY(calc(var(--u) * -26));
+      animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+    }
+    38% {
+      transform: none;
+      animation-timing-function: steps(1);
+    }
+    60%,
+    100% {
+      opacity: 1;
+      transform: translate(calc(var(--u) * -2), calc(var(--u) * -3)) rotate(-40deg);
+    }
+  }
+
+  /* ========== 会心一击 ========== */
+  .in-code,
+  .in-bit,
+  .in-loot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-style: normal;
+  }
+  .in-code {
+    margin: calc(var(--u) * -4.5);
+    font: 400 calc(var(--u) * 9) / 1 var(--ps2);
+    color: #c9f4ff;
+    text-shadow: calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 #15708f;
+    animation:
+      intro-code-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) var(--d) both,
+      intro-code-go 0.12s cubic-bezier(0.5, 0, 1, 0.8) 6.22s forwards;
+  }
+  @keyframes intro-code-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--x0), var(--y0)) scale(0.2);
+    }
+    to {
+      opacity: 1;
+      transform: translate(var(--x1), var(--y1));
+    }
+  }
+  @keyframes intro-code-go {
+    from {
+      opacity: 1;
+      transform: translate(var(--x1), var(--y1));
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--x2), var(--y2)) scale(0.6);
+    }
+  }
+  .in-beam svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation:
+      intro-hold 0.34s 6.24s,
+      intro-type 0.1s steps(4) 6.24s;
+  }
+  .in-rays {
+    --r: 150vmax;
+    left: calc(var(--bug-x) - var(--r));
+    top: calc(var(--bug-y) - var(--r));
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    background: repeating-conic-gradient(#f2c56b 0 7deg, transparent 7deg 24deg);
+    opacity: 0;
+    animation: intro-rays 0.62s steps(5) 6.32s;
+  }
+  @keyframes intro-rays {
+    from {
+      opacity: 0.42;
+    }
+    to {
+      opacity: 0.3;
+      transform: rotate(20deg);
+    }
+  }
+  .in-crit {
+    position: absolute;
+    right: 6%;
+    top: calc(7% + var(--bu) * 47);
+    width: calc(var(--bu) * 64);
+    text-align: center;
+    color: #f2c56b;
+    opacity: 0;
+    animation: intro-hold 0.66s 6.36s;
+  }
+  .in-crit b {
+    display: block;
+    font: 400 calc(var(--u) * 13) / 1 var(--ps2);
+    color: #ff5a63;
+    text-shadow: var(--u) var(--u) 0 #0b0a1c;
+  }
+  .in-crit i {
+    display: inline-block;
+    font-style: normal;
+    animation: intro-digit 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  .in-crit i:nth-child(1) {
+    animation-delay: 6.36s;
+  }
+  .in-crit i:nth-child(2) {
+    animation-delay: 6.41s;
+  }
+  .in-crit i:nth-child(3) {
+    animation-delay: 6.46s;
+  }
+  .in-crit i:nth-child(4) {
+    animation-delay: 6.51s;
+  }
+  @keyframes intro-digit {
+    from {
+      opacity: 0;
+      transform: translateY(-60%) scale(1.8);
+    }
+  }
+
+  /* ========== 碎块与战利品 ========== */
+  .in-bit {
+    width: calc(var(--u) * 4);
+    height: calc(var(--u) * 4);
+    opacity: 0;
+    animation: intro-bit var(--t) 6.9s;
+  }
+  @keyframes intro-bit {
+    0% {
+      opacity: 1;
+      background: var(--c);
+      transform: translate(var(--x0), var(--y0));
+      animation-timing-function: cubic-bezier(0, 0.8, 0.4, 1);
+    }
+    42% {
+      background: var(--c);
+      transform: translate(var(--x1), var(--y1));
+      animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.6);
+    }
+    100% {
+      opacity: 1;
+      background: var(--to);
+      transform: translate(var(--x2), var(--y2)) scale(0.5);
+    }
+  }
+  .in-loot {
+    width: calc(var(--u) * 6);
+    height: calc(var(--u) * 6);
+    margin: calc(var(--u) * -3);
+    animation:
+      intro-loot 0.7s 6.9s both,
+      intro-loot-go 0.42s cubic-bezier(0.6, 0, 0.8, 0.5) var(--d) forwards;
+  }
+  .in-loot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @keyframes intro-loot {
+    0% {
+      opacity: 0;
+      transform: translate(var(--x0), var(--y0)) scale(0.5);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    1% {
+      opacity: 1;
+    }
+    50% {
+      transform: translate(var(--x1), calc(var(--y1) - var(--u) * 16));
+      animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+    }
+    76% {
+      transform: translate(var(--x1), var(--y1));
+      animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1);
+    }
+    88% {
+      transform: translate(var(--x1), calc(var(--y1) - var(--u) * 3));
+      animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(var(--x1), var(--y1));
+    }
+  }
+  @keyframes intro-loot-go {
+    from {
+      opacity: 1;
+      transform: translate(var(--x1), var(--y1));
+    }
+    99% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--x2), var(--y2)) scale(0.5);
+    }
+  }
+  .home-intro .hud-bar [data-stat] {
+    animation: intro-bump 0.1s steps(1) calc(var(--in-enter) + 0.72s) 4;
+  }
+  @keyframes intro-bump {
+    0% {
+      translate: 0 -2px;
+    }
+    50%,
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  /* ========== 遭遇转场：百叶窗交错盖住画面，盖满时换场 ========== */
+  .in-blinds i {
+    z-index: 5;
+    inset: 0;
+    background: repeating-linear-gradient(#5d3391 0 10vh, transparent 10vh 20vh);
+    animation: intro-blind 0.56s 1.87s both;
+  }
+  .in-blinds i + i {
+    background: repeating-linear-gradient(transparent 0 10vh, #43216b 10vh 20vh);
+    --side: 101%;
+  }
+  @keyframes intro-blind {
+    0% {
+      transform: translateX(var(--side, -101%));
+      animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    44%,
+    56% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.7, 0, 0.7, 1);
+    }
+    100% {
+      transform: translateX(calc(var(--side, -101%) * -1));
+    }
+  }
+
+  /* ========== 首页展开 ========== */
+  /* 镜头拉回标题屏原位。popIn 留在列表里，移除 .home-intro 时才不会重播 */
+  .home-intro .title-screen {
+    z-index: 1;
+    overflow: visible;
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    transform-origin: 0 0;
+    animation:
+      popIn 0.55s both,
+      intro-cam 0.65s cubic-bezier(0.6, 0, 0.15, 1) var(--in-enter) both;
+  }
+  @keyframes intro-cam {
+    from {
+      opacity: 1;
+      transform: translate(var(--in-x), var(--in-y)) scale(var(--in-s));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* 标题屏底板：像老电视开机，先拉出一条横线再上下展开 */
+  .home-intro .title-screen::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    background: var(--panel);
+    border: 2px solid var(--line);
+    box-shadow: 5px 5px 0 var(--black);
+    animation: intro-crt 0.5s var(--in-enter) both;
+  }
+  @keyframes intro-crt {
+    0% {
+      transform: scale(0, 0.02);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    40% {
+      transform: scale(1, 0.02);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .home-intro .title-screen .stars,
+  .home-intro .title-screen .subtitle {
+    width: fit-content;
+    margin-inline: auto;
+    animation: intro-type 0.3s steps(3) calc(var(--in-enter) + 0.45s) both;
+  }
+  .home-intro .title-screen .subtitle {
+    animation: intro-type 0.35s steps(8) calc(var(--in-enter) + 0.5s) both;
+  }
+  @keyframes intro-type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .home-intro .press-start {
+    animation:
+      blink2 1.2s steps(1) calc(var(--in-enter) + 0.85s) infinite,
+      intro-show calc(var(--in-enter) + 0.85s) steps(1) backwards;
+  }
+  .home-intro .hud-bar,
+  .home-intro .cmd-menu a,
+  .home-intro .wrap-main > :not(.title-screen, .cmd-menu, .intro-stage),
+  .home-intro #ticker,
+  .home-intro .ticker-tab {
+    animation: intro-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--in-enter) + 0.6s) both;
+  }
+  .home-intro .hud-bar {
+    --from: -90px;
+    animation-delay: calc(var(--in-enter) + 0.25s);
+  }
+  .home-intro .cmd-menu a {
+    animation-delay: calc(var(--in-enter) + 0.35s + var(--i, 0) * 0.05s);
+  }
+  .home-intro .cmd-menu a:nth-child(2) {
+    --i: 1;
+  }
+  .home-intro .cmd-menu a:nth-child(3) {
+    --i: 2;
+  }
+  .home-intro .cmd-menu a:nth-child(4) {
+    --i: 3;
+  }
+  .home-intro .cmd-menu a:nth-child(5) {
+    --i: 4;
+  }
+  @keyframes intro-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--from, 60px);
+    }
+  }
+</style>

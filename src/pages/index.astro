@@ -5,6 +5,7 @@ import CmdMenu from '@/components/famicom/CmdMenu.astro'
 import Dialogue from '@/components/famicom/Dialogue.astro'
 import FamicomLayout from '@/components/famicom/FamicomLayout.astro'
 import FishSprite from '@/components/famicom/FishSprite.astro'
+import HomeIntro from '@/components/famicom/HomeIntro.astro'
 import Panel from '@/components/famicom/Panel.astro'
 import QuestItem from '@/components/famicom/QuestItem.astro'
 import Timeline from '@/components/famicom/Timeline.astro'
@@ -28,6 +29,7 @@ const posts = await getPublishedBlog()
 const { essays, notes } = await getMetrics()
 const { gold, exp, level } = getRpgStats(posts, await getDoneQuests())
 const title = getTitleForLevel(level)
+const coffee = hero.buffs.find((b) => b.icon === 'coffee')
 
 // 探索地图统计（按文章 category）
 const catCounts = new Map<string, number>()
@@ -59,6 +61,8 @@ const bagItems = [...allTreasure].sort(() => Math.random() - 0.5).slice(0, 2)
     <p class='subtitle'>{site.tagline}</p>
     <div class='press-start' id='pressStart'>▶ PRESS START ◀</div>
   </header>
+
+  <HomeIntro {exp} {gold} coffee={coffee ? `${coffee.name} ${coffee.val}` : '满血复活'} />
 
   <CmdMenu />
 
